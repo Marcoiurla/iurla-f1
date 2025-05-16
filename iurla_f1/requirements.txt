@@ -1,0 +1,15 @@
+streamlit
+fastf1
+matplotlib
+seaborn
+plotly
+numpy
+pandas
+timple
+scipy
+altair
+io
+base64
+datetime
+statistics
+itertools
