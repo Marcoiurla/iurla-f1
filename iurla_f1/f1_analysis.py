@@ -178,7 +178,7 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
             laps_dict[driver]['RaceLapNumber'] = laps_dict[driver]['LapNumber'] - 1
 
         # Mapping tire compound to colors
-        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'grey'}
+        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'white'}
 
         # Add a column for tire color in the laps data
         for driver in drivers:
@@ -423,7 +423,7 @@ def plot_lap_time_distribution(session, grand_prix, year):
                     order=order,
                     palette=driver_colors)
 
-        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'grey'}
+        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'white'}
 
         sns.swarmplot(data=ordered_transformed_laps,
                     x="Driver",
@@ -2678,7 +2678,7 @@ def plot_fp_race_pace(session, drivers, grand_prix, year, session_type):
         # Seaborn doesn't have proper timedelta support
         # so we have to convert timedelta to float (in seconds)
         driver_prova["LapTime(s)"] = driver_prova["LapTime"].dt.total_seconds()
-        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan':'grey'}
+        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan':'white'}
         driver_prova['TireColor'] = driver_prova['Compound'].map(tire_color_map)
         ##############################################################
         race_pace = {}
@@ -2947,7 +2947,7 @@ def plot_stint_comparison2(session, drivers, grand_prix, year):
             laps_dict[driver]['RaceLapNumber'] = laps_dict[driver]['LapNumber'] - 1
 
         # Mapping tire compound to colors
-        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'grey'}
+        tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'white'}
 
         # Add a column for tire color in the laps data
         for driver in drivers:
@@ -3754,24 +3754,9 @@ def plot_ideal_lap(session, grand_prix, year):
 
 
         list_sectors = []
-        list_mean_1 = []
-        list_mean_2 = []
-        list_mean_3 = []
         i=0
         for driver,list in dict_sectors.items():
             list_sectors.append({'Driver': driver, 'S1': list[0], 'S2': list[1], 'S3': list[2]})
-
-        for driver,list in dict_mean_sector1.items():
-            mean=statistics.mean(list)
-            list_mean_1.append({'Driver':driver, 'Mean': mean})
-
-        for driver,list in dict_mean_sector2.items():
-            mean=statistics.mean(list)
-            list_mean_2.append({'Driver':driver, 'Mean': mean})
-
-        for driver,list in dict_mean_sector3.items():
-            mean=statistics.mean(list)
-            list_mean_3.append({'Driver':driver, 'Mean': mean})
 
         ###############################################################################
 
@@ -3779,8 +3764,9 @@ def plot_ideal_lap(session, grand_prix, year):
         sorted_S1_list = []
         drivers_S1 = []
         for x in sorted_S1:
-            sorted_S1_list.append(x['S1'])
-            drivers_S1.append(x['Driver'])
+            if x['S1']<90:
+                sorted_S1_list.append(x['S1'])
+                drivers_S1.append(x['Driver'])
         colors_S1 = [data_pilot_color[driver][1] for driver in drivers_S1]
 
         ###############################################################################
@@ -3789,8 +3775,9 @@ def plot_ideal_lap(session, grand_prix, year):
         sorted_S2_list = []
         drivers_S2 = []
         for x in sorted_S2:
-            sorted_S2_list.append(x['S2'])
-            drivers_S2.append(x['Driver'])
+            if x['S2']<90:
+                sorted_S2_list.append(x['S2'])
+                drivers_S2.append(x['Driver'])
         colors_S2 = [data_pilot_color[driver][1] for driver in drivers_S2]
 
         ###############################################################################
@@ -3799,8 +3786,9 @@ def plot_ideal_lap(session, grand_prix, year):
         sorted_S3_list = []
         drivers_S3 = []
         for x in sorted_S3:
-            sorted_S3_list.append(x['S3'])
-            drivers_S3.append(x['Driver'])
+            if x['S3']<90:
+                sorted_S3_list.append(x['S3'])
+                drivers_S3.append(x['Driver'])
         colors_S3 = [data_pilot_color[driver][1] for driver in drivers_S3]
 
         lighten_colors_1 = lighten_color(colors_S1,40)
