@@ -4207,6 +4207,7 @@ def plot_best_sectors(session, grand_prix, year):
         sorted_S2_list = []
         drivers_S2 = []
         for x in sorted_S2:
+          if x['Driver'] in drivers_S1:
             sorted_S2_list.append(x['S2'])
             drivers_S2.append(x['Driver'])
         colors_S2 = [data_pilot_color[driver][1] for driver in drivers_S2]
@@ -4217,6 +4218,7 @@ def plot_best_sectors(session, grand_prix, year):
         sorted_S3_list = []
         drivers_S3 = []
         for x in sorted_S3:
+          if x['Driver'] in drivers_S1:
             sorted_S3_list.append(x['S3'])
             drivers_S3.append(x['Driver'])
         colors_S3 = [data_pilot_color[driver][1] for driver in drivers_S3]
