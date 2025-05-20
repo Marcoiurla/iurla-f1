@@ -21,7 +21,6 @@ import itertools as it
 import gui
 import plotly.graph_objects as go
 import seaborn as sns
-from collections import defaultdict
 from fastf1.core import Laps
 from scipy.interpolate import interp1d
 import streamlit as st
@@ -388,7 +387,7 @@ def plot_lap_time_distribution(session, grand_prix, year):
             
 
         # Get all the laps for the point finishers only. Filter out slow laps (yellow flag, VSC, pitstops etc.) as they distort the graph axis.
-        point_finishers = session.results['DriverNumber'][:10]
+        point_finishers = session.results['DriverNumber'][:12]
         driver_laps = session.laps.pick_drivers(point_finishers).pick_wo_box().pick_accurate()
 
         # To plot the drivers by finishing order, we need to get their three-letter abbreviations in the finishing order.
@@ -1240,7 +1239,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                         corner_number = corner['Number']
                         plt.text(x_coord+offset_x, y_coord+offset_y, str(corner_number), fontsize=8.5, fontweight='semibold', color='white', ha='center', va='center', bbox=dict(facecolor='black', alpha=0))
                 # Carica l'immagine della bandiera a scacchi
-                flag_image = mpimg.imread('C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/flag.png')
+                flag_image = mpimg.imread('iurla_f1/images/flag.png')
 
                 # Aggiungi l'immagine della bandiera a scacchi alla mappa
                 imagebox_flag = OffsetImage(flag_image, zoom=0.02)  # Regola il valore di zoom per adattare la dimensione dell'immagine
@@ -1473,18 +1472,20 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         for straight in straights:
             speed_by_driver = []
             time = 0
-            for tel, interp_lap in zip(list_telemetry, fully_interpolated_laps):
-                straight_speeds = tel['Speed'].loc[(tel['Distance'] >= straight[0]) & (tel['Distance'] <= straight[1])]
-
-                straight_time_min = interp_lap[distances.searchsorted(straight[0])]
-                straight_time_max = interp_lap[distances.searchsorted(straight[1])]
-                if (straight_time_max-straight_time_min)>time:
-                    time = (straight_time_max-straight_time_min)-time
-                else:
-                    time = (straight_time_max-straight_time_min)-time
-                speed_by_driver.append(straight_speeds.max())
-            speeds_by_straight.append(speed_by_driver)
-            straights_deltas.append(time)
+            try:
+                for tel, interp_lap in zip(list_telemetry, fully_interpolated_laps):
+                    straight_speeds = tel['Speed'].loc[
+                            (tel['Distance'] >= straight[0]) & (tel['Distance'] <= straight[1])]
+                    straight_time_min = interp_lap[distances.searchsorted(straight[0])]
+                    straight_time_max = interp_lap[distances.searchsorted(straight[1])]
+                    if (straight_time_max-straight_time_min)>time:
+                        time = (straight_time_max-straight_time_min)-time
+                    else:
+                        time = (straight_time_max-straight_time_min)-time
+                    speed_by_driver.append(straight_speeds.max())
+                speeds_by_straight.append(speed_by_driver)
+                straights_deltas.append(time)
+            except: pass
 
         speeds_by_corner = []
         corners_deltas = []
@@ -1578,10 +1579,10 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                 prev_corner=corner
             #ax[4].axvspan(corner[0], corner[1], color=color, alpha=0.2)
 
-        img1 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{driver1.lower()}.png')
-        img2 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{driver2.lower()}.png')
-        tire1 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{list_compounds[0]}.png')
-        tire2 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{list_compounds[1]}.png')
+        img1 = mpimg.imread(f'iurla_f1/images/{driver1.lower()}.png')
+        img2 = mpimg.imread(f'iurla_f1/images/{driver2.lower()}.png')
+        tire1 = mpimg.imread(f'iurla_f1/images/{list_compounds[0]}.png')
+        tire2 = mpimg.imread(f'iurla_f1/images/{list_compounds[1]}.png')
 
         drivers_images = [img1, img2]
         tire_images = [tire1, tire2]
@@ -1603,7 +1604,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
             fig.text(0.92, y_pos+0.06, f'{text[:8]}', fontsize=18, ha='center', fontname='Verdana Pro', fontweight='semibold', color='white', verticalalignment='center')
             fig.text(0.92, y_pos+0.04, f'{text[8:]}', fontsize=13, ha='center', fontname='Verdana Pro', fontweight='semibold', color='white', verticalalignment='center') 
-            if 'FP' not in session_type:
+            if 'FP' not in session_type and 'RACE' not in session_type:
                 fig.text(0.805, y_pos-0.10, str(drivers[i])+'  '+f'{drivers_pos[i]:.0f}°', fontsize=18, ha='center', fontname='Verdana Pro', fontweight='bold', color=colors[i], verticalalignment='center')
             else:
                 fig.text(0.805, y_pos-0.10, str(drivers[i]), fontsize=18, ha='center', fontname='Verdana Pro', fontweight='bold', color=colors[i], verticalalignment='center')
@@ -2435,10 +2436,10 @@ def plot_track_dominance(session, driver1, driver2, grand_prix, year, session_ty
 
         list_legend = [f'{lap_time1[1:]}\nTOP SPEED. {v_max_1:.0f} km/h', f'{lap_time2[1:]}\nTOP SPEED. {v_max_2:.0f} km/h']
 
-        img1 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{DRIVER1.lower()}.png')
-        img2 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{DRIVER2.lower()}.png')
-        tire1 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{list_compounds[0]}.png')
-        tire2 = mpimg.imread(f'C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/{list_compounds[1]}.png')
+        img1 = mpimg.imread(f'iurla_f1/images/{DRIVER1.lower()}.png')
+        img2 = mpimg.imread(f'iurla_f1/images/{DRIVER2.lower()}.png')
+        tire1 = mpimg.imread(f'iurla_f1/images/{list_compounds[0]}.png')
+        tire2 = mpimg.imread(f'iurla_f1/images/{list_compounds[1]}.png')
 
         drivers_images = [img1, img2]
         tire_images = [tire1, tire2]
@@ -2518,7 +2519,7 @@ def plot_track_dominance(session, driver1, driver2, grand_prix, year, session_ty
 
 
         # Carica l'immagine della bandiera a scacchi
-        flag_image = mpimg.imread('C:/Users/Marcoiurla/OneDrive - Politecnico di Torino/Desktop/QUANTUM ANALYTICS/PLOTS_QAF1/flag.png')
+        flag_image = mpimg.imread('iurla_f1/images/flag.png')
         # Aggiungi l'immagine della bandiera a scacchi alla mappa
         imagebox_flag = OffsetImage(flag_image, zoom=0.025)  # Regola il valore di zoom per adattare la dimensione dell'immagine
         ab_flag = AnnotationBbox(imagebox_flag, (start_finish_line['X'], start_finish_line['Y']), frameon=False, zorder=10)
@@ -4696,6 +4697,763 @@ def plot_efficiency(session, grand_prix, year):
 
         return fig
     except:
+        return None
+
+def plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, year, session_type, laps):
+    try:
+        fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
+        LAPS = laps
+        NSTRAIGHTS = 5
+        NCORNERS = 12
+        SIZE_GAP = 8.5 # DEFAULT 9.5 #vegas:8 qatar:6
+
+        if year == 2025:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
+
+            dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'PIA': 'McLaren',
+                                'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
+                                'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
+                                'GAS': 'Alpine', 'COL': 'Alpine', 'DOO': 'Alpine', 'HIR': 'Alpine',
+                                'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
+                                'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams',
+                                'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+            data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'),
+                                        'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
+                                        'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
+                                        'COL': ('-', '#fca4cc'),   'GAS': ('-', '#fca4cc'),   'DOO': ('--', '#fca4cc'), 'HIR': ('-', '#FE86BC'),
+                                        'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
+                                        'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 
+                                        'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+        if year == 2024:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'RUS': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'PIA': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'LAW': 'RB', 'TSU': 'RB', 'RIC': 'RB',
+                                'GAS': 'Alpine', 'OCO': 'Alpine', 'DOO': 'Alpine',
+                                'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
+                                'ALB': 'Williams', 'SAR': 'Williams', 'COL': 'Williams',
+                                'MAG': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HUL': 'Haas F1 Team',
+                                'BOT': 'Kick Sauber', 'ZHO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'LAW': ('-', '#2b4562'),   'RIC': ('--', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'GAS': ('-', '#fca4cc'),   'DOO': ('--', '#fca4cc'),
+                                        'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
+                                        'ALB': ('-', '#00c5dd'),   'SAR': ('-', '#00c5dd'),   'COL': ('--', '#00c5dd'),
+                                        'MAG': ('-', '#ffffff'),   'HUL': ('-', '#ffffff'),   'BEA': ('--', '#ffffff'),
+                                        'BOT': ('-', '#00E701'),   'ZHO': ('-', '#00E701')}  
+        if year == 2023:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'RUS': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'PIA': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'LAW': 'RB', 'TSU': 'RB', 'RIC': 'RB', 'DEV': 'RB',
+                                'GAS': 'Alpine', 'OCO': 'Alpine', 'DOO': 'Alpine',
+                                'ALO': 'Aston Martin', 'STR': 'Aston Martin',
+                                'ALB': 'Williams', 'SAR': 'Williams',
+                                'MAG': 'Haas F1 Team', 'HUL': 'Haas F1 Team',
+                                'BOT': 'Kick Sauber', 'ZHO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'RIC': ('-', '#2b4562'),   'DEV': ('--', '#2b4562'), 'LAW': ('--', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'GAS': ('-', '#fca4cc'),  
+                                        'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   
+                                        'ALB': ('-', '#00c5dd'),   'SAR': ('-', '#00c5dd'),  
+                                        'MAG': ('-', '#ffffff'),   'HUL': ('-', '#ffffff'),  
+                                        'BOT': ('-', '#5c0a0a'),   'ZHO': ('-', '#5c0a0a')}  
+        if year == 2022:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'RUS': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'RIC': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'GAS': 'RB', 'TSU': 'RB', 
+                                'ALO': 'Alpine', 'OCO': 'Alpine', 
+                                'VET': 'Aston Martin', 'STR': 'Aston Martin', 'HUL': 'Aston Martin',
+                                'ALB': 'Williams', 'LAT': 'Williams', 'DEV': 'Williams',
+                                'MAG': 'Haas F1 Team', 'MSC': 'Haas F1 Team',
+                                'BOT': 'Kick Sauber', 'ZHO': 'Kick Sauber'} 
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'RIC': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'GAS': ('-', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'ALO': ('-', '#fca4cc'),  
+                                        'VET': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'HUL': ('-', '#006f62'),
+                                        'ALB': ('-', '#00c5dd'),   'LAT': ('-', '#00c5dd'),   'DEV': ('-', '#00c5dd'),
+                                        'MAG': ('-', '#ffffff'),   'MSC': ('-', '#ffffff'),  
+                                        'BOT': ('-', '#5c0a0a'),   'ZHO': ('-', '#5c0a0a')}  
+        if year == 2021:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'RIC': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'GAS': 'RB', 'TSU': 'RB', 
+                                'ALO': 'Alpine', 'OCO': 'Alpine', 
+                                'VET': 'Aston Martin', 'STR': 'Aston Martin',
+                                'RUS': 'Williams', 'LAT': 'Williams',
+                                'MAZ': 'Haas F1 Team', 'MSC': 'Haas F1 Team',
+                                'RAI': 'Kick Sauber', 'GIO': 'Kick Sauber', 'KUB': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'RIC': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'GAS': ('-', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'ALO': ('-', '#fca4cc'),  
+                                        'VET': ('-', '#006f62'),   'STR': ('-', '#006f62'),   
+                                        'RUS': ('-', '#00c5dd'),   'LAT': ('-', '#00c5dd'),   
+                                        'MSC': ('-', '#ffffff'),   'MAZ': ('-', '#ffffff'),  
+                                        'RAI': ('-', '#5c0a0a'),   'GIO': ('-', '#5c0a0a'),   'KUB': ('-', '#5c0a0a')}  
+        if year == 2020:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#fde910', 'ALP': '#fde910', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#fca4cc', 'AST': '#fca4cc',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'ALB': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'SAI': 'McLaren',
+                                'LEC': 'Ferrari', 'VET': 'Ferrari', 
+                                'GAS': 'RB', 'KVY': 'RB', 
+                                'RIC': 'Alpine', 'OCO': 'Alpine', 
+                                'PER': 'Aston Martin', 'STR': 'Aston Martin', 'HUL': 'Aston Martin',
+                                'RUS': 'Williams', 'LAT': 'Williams', 'AIT': 'Williams',
+                                'MAG': 'Haas F1 Team', 'GRO': 'Haas F1 Team', 'FIT': 'Haas F1 Team',
+                                'RAI': 'Kick Sauber', 'GIO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'ALB': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'SAI': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'VET': ('-', '#dc0000'),   
+                                        'GAS': ('-', '#2b4562'),   'KVY': ('-', '#2b4562'),
+                                        'OCO': ('-', '#fde910'),   'RIC': ('-', '#fde910'),  
+                                        'PER': ('-', '#fca4cc'),   'STR': ('-', '#fca4cc'),   'HUL': ('-', '#fca4cc'),
+                                        'RUS': ('-', '#00c5dd'),   'LAT': ('-', '#00c5dd'),   'AIT': ('-', '#00c5dd'),
+                                        'MAG': ('-', '#ffffff'),   'GRO': ('-', '#ffffff'),   'FIT': ('-', '#ffffff'),
+                                        'RAI': ('-', '#5c0a0a'),   'GIO': ('-', '#5c0a0a')}    
+        if year == 2019:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#fde910', 'ALP': '#fde910', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#fca4cc', 'AST': '#fca4cc',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'ALB': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'SAI': 'McLaren',
+                                'LEC': 'Ferrari', 'VET': 'Ferrari', 
+                                'GAS': 'RB', 'KVY': 'RB', 
+                                'RIC': 'Alpine', 'HUL': 'Alpine', 
+                                'PER': 'Aston Martin', 'STR': 'Aston Martin',
+                                'RUS': 'Williams', 'KUB': 'Williams',
+                                'MAG': 'Haas F1 Team', 'GRO': 'Haas F1 Team',
+                                'RAI': 'Kick Sauber', 'GIO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'ALB': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'SAI': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'VET': ('-', '#dc0000'),   
+                                        'GAS': ('-', '#2b4562'),   'KVY': ('-', '#2b4562'),
+                                        'HUL': ('-', '#fde910'),   'RIC': ('-', '#fde910'),  
+                                        'PER': ('-', '#fca4cc'),   'STR': ('-', '#fca4cc'),   
+                                        'RUS': ('-', '#00c5dd'),   'KUB': ('-', '#00c5dd'),  
+                                        'MAG': ('-', '#ffffff'),   'GRO': ('-', '#ffffff'),  
+                                        'RAI': ('-', '#5c0a0a'),   'GIO': ('-', '#5c0a0a')}
+        if year == 2018:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#fde910', 'ALP': '#fde910', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#fca4cc', 'AST': '#fca4cc',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'RIC': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'ALO': 'McLaren', 'VAN': 'McLaren',
+                                'RAI': 'Ferrari', 'VET': 'Ferrari', 
+                                'GAS': 'RB', 'HAR': 'RB', 
+                                'SAI': 'Alpine', 'HUL': 'Alpine', 
+                                'PER': 'Aston Martin', 'OCO': 'Aston Martin',
+                                'STR': 'Williams', 'SIR': 'Williams',
+                                'MAG': 'Haas F1 Team', 'GRO': 'Haas F1 Team',
+                                'LEC': 'Kick Sauber', 'ERI': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'RIC': ('-', '#0000FF'),  
+                                        'ALO': ('-', '#ff8700'),   'VAN': ('-', '#ff8700'),  
+                                        'RAI': ('-', '#dc0000'),   'VET': ('-', '#dc0000'),   
+                                        'GAS': ('-', '#2b4562'),   'HAR': ('-', '#2b4562'),
+                                        'HUL': ('-', '#fde910'),   'SAI': ('-', '#fde910'),  
+                                        'PER': ('-', '#fca4cc'),   'OCO': ('-', '#fca4cc'),   
+                                        'STR': ('-', '#00c5dd'),   'SIR': ('-', '#00c5dd'),  
+                                        'MAG': ('-', '#ffffff'),   'GRO': ('-', '#ffffff'),  
+                                        'LEC': ('-', '#5c0a0a'),   'ERI': ('-', '#5c0a0a')}
+
+
+
+        if dict_driver_team[drivers[0]] == 'Red Bull Racing':
+            color1 = data_teams_color['HAA']
+        else:
+            color1 = data_teams_color[dict_driver_team[drivers[0]]]
+
+        if dict_driver_team[drivers[1]] == 'Red Bull Racing':
+            color2 = data_teams_color['HAA']
+        else:
+            color2 = data_teams_color[dict_driver_team[drivers[1]]]
+
+        if dict_driver_team[drivers[0]] == dict_driver_team[drivers[1]]:
+            if dict_driver_team[drivers[0]] != 'Red Bull Racing' and dict_driver_team[drivers[0]] != 'Haas F1 Team':
+                color1 = data_teams_color[dict_driver_team[drivers[0]]]
+                color2 = data_teams_color['HAA']
+            elif dict_driver_team[drivers[0]] == 'Red Bull Racing':
+                color1 = data_teams_color['WIL']
+                color2 = data_teams_color['HAA']
+            elif dict_driver_team[drivers[0]] == 'Haas F1 Team':
+                color1 = data_teams_color['HAA']
+                color2 = '#808080'
+
+        colors = [color1, color2]  # FIRST for DRIVER1, SECOND for DRIVER2
+        line_width = 1.25
+
+        #for all drivers get the data and telemetry
+        list_telemetry=[]
+        list_legend=[]
+        lap_list_for_delta=[]#only used if compare 2 drivers
+        list_compounds = []
+        list_sectors=[]
+
+        i=0
+        for driver in drivers:
+            laps = session.laps.pick_not_deleted()
+            laps['RaceLapNumber'] = laps['LapNumber'] - 1
+            #legend_tempo=str(driver)+' '+f'{YEARS[i]}'+'\n'
+            # Get laps of the drivers
+            tempo_driver_laps=laps.pick_driver(driver)
+
+            # Get telemetry from fastest laps or selected lap
+            if LAPS[i] == 0:
+                tempo_selected_lap = tempo_driver_laps.pick_fastest()
+            else:
+                for lap in laps.pick_driver(driver).iterlaps():
+                    if lap[1]['LapNumber']==LAPS[i]:
+                        tempo_selected_lap= lap[1]
+                        if tempo_selected_lap is None:
+                            st.error(f"No laps completed for **{driver}** in {session.name}. Cannot display lap comparison.")
+                            return
+            if tempo_selected_lap['Compound'] == 'INTERMEDIATE':
+                legend_tempo=(strftimedelta(tempo_selected_lap['LapTime'], '%m:%s.%ms'))[1:]
+                list_compounds.append('INTER')
+            else:
+                legend_tempo=(strftimedelta(tempo_selected_lap['LapTime'], '%m:%s.%ms'))[1:]
+                list_compounds.append(tempo_selected_lap['Compound'])
+            #add Lap number if fastest lap
+
+            sector1 = (str(tempo_selected_lap['Sector1Time'])[13:19])
+            sector2 = (str(tempo_selected_lap['Sector2Time'])[13:19])
+            sector3 = (str(tempo_selected_lap['Sector3Time'])[13:19])
+
+            list_sectors.append([sector1,sector2,sector3])
+            lap_list_for_delta.append(tempo_selected_lap)
+            list_legend.append(legend_tempo)
+            list_telemetry.append(tempo_selected_lap.get_car_data().add_distance())
+            
+            i+=1
+
+        #Prepare plot
+        #if 2 drivers compared add delta beetwen the two, else no delta
+        if len(drivers)==2:
+            fig = plt.figure(figsize=(16, 7.5), dpi=300)
+            fig_shape=(11,4)
+            ax=[0,0,0,0,0]
+            ax[0] = plt.subplot2grid(fig_shape, (0,0), colspan=3, rowspan=5) # Speed
+            ax[1] = plt.subplot2grid(fig_shape, (5,0), colspan=3, rowspan=2) # Throttle
+            ax[2] = plt.subplot2grid(fig_shape, (7,0), colspan=3)            # Brake
+            ax[3] = plt.subplot2grid(fig_shape, (8,0), colspan=3, rowspan=2) # RPM
+            ax[4] = plt.subplot2grid(fig_shape, (10,0), colspan=3)           # Delta
+
+            #plot delta beetween the 2 drivers
+            delta_time, ref_tel, compare_tel = fastf1.utils.delta_time(lap_list_for_delta[0], lap_list_for_delta[1])
+            sec12 = ref_tel['Distance'].iloc[np.argmin(abs(ref_tel['SessionTime'] - lap_list_for_delta[0]['Sector1SessionTime']))]
+            sec23 = ref_tel['Distance'].iloc[np.argmin(abs(ref_tel['SessionTime'] - lap_list_for_delta[0]['Sector2SessionTime']))]
+            for i in range(0,5):
+                ax[i].axvline(x=sec12, linewidth=1, color='yellow', alpha = 1)
+                ax[i].axvline(x=sec23, linewidth=1, color='yellow', alpha = 1)
+            ax[4].plot(ref_tel['Distance'], delta_time, '-', color=colors[1], linewidth=line_width)
+            ax[4].axhline(y=0, linestyle='-', color=colors[0], linewidth=line_width)
+            ax[4].set_ylabel('DELTA', fontsize=12, fontname='Verdana Pro', fontweight='semibold')
+            ax[4].set_xlim([-5,max(list_telemetry[0]['Distance'])+50])
+            ax[4].xaxis.set_visible(False)
+            
+            fig.text(0.98, 0.955, 'Powered by Marco Iurlandino', fontsize=11.5, ha='right', color='#D9D9D9', verticalalignment='center')
+
+            if LAPS[0] == LAPS[1]:
+                fig.suptitle(f"TELEMETRY COMPARISON {session.name.upper()} {drivers[0]} vs {drivers[1]} LAP {LAPS[0]}", fontsize=17, verticalalignment='top', fontname='Verdana Pro', fontweight='bold')
+            else:
+                fig.suptitle(f"TELEMETRY COMPARISON {session.name.upper()} {drivers[0]} vs {drivers[1]} LAPS {LAPS[0]}-{LAPS[1]}", fontsize=17, verticalalignment='top', fontname='Verdana Pro', fontweight='bold')            
+
+        v_min = 10000
+        v_max = 0
+        #Plot all telemetry data for each driver
+        for i in range(len(drivers)):
+            v_max = 0
+            linestyle,color=data_pilot_color[drivers[i]]
+            label=drivers[i]+" "+"insert time"
+            ax[0].plot(list_telemetry[i]['Distance'], list_telemetry[i]['Speed'], linestyle=linestyle, color=colors[i], linewidth=line_width)
+            #plot Throttle via telemetry  
+            ax[1].plot(list_telemetry[i]['Distance'], list_telemetry[i]['Throttle'], linestyle=linestyle, color=colors[i], linewidth=line_width)
+            #plot Brake via telemetry
+            ax[2].plot(list_telemetry[i]['Distance'], list_telemetry[i]['Brake'],linestyle=linestyle, color=colors[i], linewidth=line_width)
+            #plot RPM via telemetry
+            ax[3].plot(list_telemetry[i]['Distance'], list_telemetry[i]['RPM'],linestyle=linestyle, color=colors[i], linewidth=line_width)            
+            #plot Gear via telemetry
+            #ax[4].plot(list_telemetry[i]['Distance'], list_telemetry[i]['Delta'], linestyle=linestyle, color=colors[i], linewidth=line_width)
+            #fake plot to get legend
+            if list_telemetry[i]['Speed'].min() < v_min:
+                v_min = list_telemetry[i]['Speed'].min()
+            if list_telemetry[i]['Speed'].max() > v_max:
+                v_max = list_telemetry[i]['Speed'].max()
+            list_legend[i] += f'\nTOP SPEED: {v_max:.0f} km/h'
+
+
+        circuit_info = session.get_circuit_info()
+        #plot the race with all the minisector     
+
+        """
+        Add legend, titles etc.
+        """  
+        ##################################
+        # Set all labels
+        ax[0].set_ylabel('SPEED', fontsize=12, fontname='Verdana Pro', fontweight='semibold')
+        ax[0].set_ylim([v_min - 30, v_max + 20])
+        for _, corner in circuit_info.corners.iterrows():
+                    if corner['Letter'] == '':
+                        txt = f"{corner['Number']}"
+                        ax[0].text(corner['Distance'], v_min-17, txt,
+                                va='center_baseline', ha='center', size=9.5, fontweight='semibold')
+                        ax[0].axvline(x=corner['Distance'], linewidth=0.25, color='white', alpha = 0.9)
+                        ax[1].axvline(x=corner['Distance'], linewidth=0.25, color='white', alpha = 0.9)
+                        ax[2].axvline(x=corner['Distance'], linewidth=0.25, color='white', alpha = 0.9)
+                        ax[3].axvline(x=corner['Distance'], linewidth=0.25, color='white', alpha = 0.9)
+                        ax[4].axvline(x=corner['Distance'], linewidth=0.25, color='white', alpha = 0.9)
+                        #ax[5].axvline(x=corner['Distance'], linewidth=0.25, color='white', alpha = 0.9)
+        ax[0].xaxis.grid(True, which='major', linestyle='', color='black', zorder=-1000)
+        ax[0].xaxis.set_visible(False)
+
+        ax[1].set_ylabel('THROTTLE %', fontsize=10, fontname='Verdana Pro', fontweight='semibold')
+        ax[1].set_ylim([-1,101])
+        ax[1].xaxis.grid(True, which='major', linestyle='', color='black', zorder=-1000)
+        ax[1].xaxis.set_visible(False)
+
+        ax[2].set_ylabel('BRAKE\n\n', fontsize=11, fontname='Verdana Pro', fontweight='semibold')
+        ax[2].set_ylim([-0.1,1.1])
+        ax[2].yaxis.grid(True, which='major', linestyle='', color='black', zorder=-1000)
+        ax[2].xaxis.grid(True, which='major', linestyle='', color='black', zorder=-1000)
+        ax[2].xaxis.set_visible(False)
+        ax[2].set_yticks([])
+
+        ax[3].set_ylabel('RPM\n\n', fontsize=12, fontname='Verdana Pro', fontweight='semibold')
+        ax[3].xaxis.grid(True, which='major', linestyle='', color='black', zorder=-1000)
+        ax[3].xaxis.set_visible(False)
+        ax[3].set_yticks([])
+
+        ax[4].set_xlabel('Distance [m]', fontsize=12.5)
+
+        ax[0].set_xlim([-5,max(list_telemetry[0]['Distance'])+50])
+        ax[1].set_xlim([-5,max(list_telemetry[0]['Distance'])+50])
+        ax[2].set_xlim([-5,max(list_telemetry[0]['Distance'])+50])
+        ax[3].set_xlim([-5,max(list_telemetry[0]['Distance'])+50])
+        ax[4].set_xlim([-5,max(list_telemetry[0]['Distance'])+50])
+
+        for i in ax[0:5]:
+            i.grid()
+            
+
+
+        #################################################################
+        # Now we try to detect where straight are by reading the telemetry of all cars
+        def find_straight(tel):
+            straights = []
+            tel.reset_index()
+            straight_cnt = 1
+            in_straight = False
+            start, end = None, None
+
+            for _, row in tel.iterrows():
+                if (row['CurrentAction'] == 'Full Throttle') and not in_straight:
+                    in_straight = True
+                    s = int(row['Distance'])
+                    if not start or start > s:
+                        start = s
+
+                if (row['CurrentAction'] == 'Cornering') and in_straight:
+                    in_straight = False
+                    straight_cnt += 1
+                    if (int(row['Distance']) - start)>150:
+                        straights.append((start, int(row['Distance'])))
+                    start = None
+            return straights
+
+        straights_by_car = []
+        # Decorate telemetry with driver action
+        for tel in list_telemetry:
+            tel.loc[tel['Brake'] > 0, 'CurrentAction'] = 'Cornering'
+            tel.loc[tel['Throttle'] > 97, 'CurrentAction'] = 'Full Throttle'
+            tel.loc[(tel['Brake'] == 0) & (tel['Throttle'] < 97), 'CurrentAction'] = 'Cornering'
+
+            # find straights for lap
+            straights_by_car.append(find_straight(tel))
+
+
+        def overlap(og, straight):
+            (start1, end1) = og
+            (start2, end2) = straight
+            return end1 >= start2 and end2 >= start1
+
+        # different telemetries could have a different set of straights
+        # we put them all together, remove duplicates and then extend a straight
+        # if different cars create overlapping straights.
+        def merge_straights(straights_by_car):
+            c = sorted(set(it.chain(*straights_by_car)))
+            newc = []
+            singles = []
+
+            i = 0
+            while i < len(c):
+                # somehow in saudi arabia this is needed to remove something bad from the data
+                if c[i] == (612, 619):
+                    i += 1
+                    continue
+                if singles == []:
+                    singles.append(c[i])
+                    i += 1
+                    continue
+
+                if any(overlap(s, c[i]) for s in singles):
+                    singles.append(c[i])
+                else:
+                    corn = (min(s[0] for s in singles), max(s[1] for s in singles))
+                    newc.append(corn)
+                    singles = [c[i]]
+
+                i += 1
+
+            if singles:
+                newc.append((min(s[0] for s in singles), max(s[1] for s in singles)))
+
+            return newc
+
+        straights = merge_straights(straights_by_car)
+
+        # Now we try to detect where corners are by reading the telemetry of all cars
+        def find_corners(tel):
+            corners = []
+            tel.reset_index()
+            corner_cnt = 1
+            in_corner = False
+            start, end = None, None
+
+            for _, row in tel.iterrows():
+                if (row['CurrentAction'] == 'Cornering') and not in_corner:
+                    in_corner = True
+                    s = int(row['Distance'])
+                    if not start or start > s:
+                        start = s
+
+                if (row['CurrentAction'] == 'Full Throttle') and in_corner:
+                    in_corner = False
+                    if int(row['Distance'])-start >=40:
+                        corners.append((start, int(row['Distance'])))
+                        corner_cnt += 1
+                        start = None
+                    else:
+                        start = None
+            return corners
+
+        corners_by_car = []
+        # Decorate telemetry with driver action
+        for tel in list_telemetry:
+            tel.loc[tel['Brake'] > 0, 'CurrentAction'] = 'Cornering'
+            tel.loc[tel['Throttle'] > 97, 'CurrentAction'] = 'Full Throttle'
+            tel.loc[(tel['Brake'] == 0) & (tel['Throttle'] < 97), 'CurrentAction'] = 'Cornering'
+
+            # find corners for lap
+            corners_by_car.append(find_corners(tel))
+
+
+        def overlap(og, corner):
+            (start1, end1) = og
+            (start2, end2) = corner
+            return end1 >= start2 and end2 >= start1
+
+        # different telemetries could have a different set of corners
+        # we put them all together, remove duplicates and then extend a corner
+        # if different cars create overlapping corners.
+        def merge_corners(corners_by_car):
+            c2 = sorted(set(it.chain(*corners_by_car)))
+            newc2 = []
+            singles2 = []
+
+            i = 0
+            while i < len(c2):
+                # somehow in saudi arabia this is needed to remove something bad from the data
+                if c2[i] == (612, 619):
+                    i += 1
+                    continue
+                if singles2 == []:
+                    singles2.append(c2[i])
+                    i += 1
+                    continue
+
+                if any(overlap(s, c2[i]) for s in singles2):
+                    singles2.append(c2[i])
+                else:
+                    corn2 = (min(s[0] for s in singles2), max(s[1] for s in singles2))
+                    newc2.append(corn2)
+                    singles2 = [c2[i]]
+
+                i += 1
+
+            if singles2:
+                newc2.append((min(s[0] for s in singles2), max(s[1] for s in singles2)))
+
+            return newc2
+
+        corners = merge_corners(corners_by_car)
+        straights.append([corners[-1][1],LIST_LENGTH[grand_prix]-100])
+        def mini_pro(stream):
+            # Ensure that all samples are interpolated
+            dstream_start = stream[1] - stream[0]
+            dstream_end = stream[-1] - stream[-2]
+            return np.concatenate([[stream[0] - dstream_start], stream, [stream[-1] + dstream_end]])
+
+        all_tels = []
+        for tel in list_telemetry:
+            all_tels.extend(tel['Distance'].tolist())
+        distances = np.array(sorted(set(all_tels)))
+        fully_interpolated_laps = []
+        for i, ref in enumerate(list_telemetry):
+            ltime = mini_pro(ref['Time'].dt.total_seconds().to_numpy())
+            ldistance = mini_pro(ref['Distance'].to_numpy())
+            lap_time = np.interp(distances, ldistance, ltime)
+
+            fully_interpolated_laps.append(lap_time)
+
+        # Now calculate the speeds by straight as well as the pos of the straight
+        # it also calculates the time, but that isn't displayed because it's broken
+        speeds_by_straight = []
+        straights_deltas = []
+        for straight in straights:
+            speed_by_driver = []
+            time = 0
+            try:
+                for tel, interp_lap in zip(list_telemetry, fully_interpolated_laps):
+                    straight_speeds = tel['Speed'].loc[
+                            (tel['Distance'] >= straight[0]) & (tel['Distance'] <= straight[1])]
+                    straight_time_min = interp_lap[distances.searchsorted(straight[0])]
+                    straight_time_max = interp_lap[distances.searchsorted(straight[1])]
+                    if (straight_time_max-straight_time_min)>time:
+                        time = (straight_time_max-straight_time_min)-time
+                    else:
+                        time = (straight_time_max-straight_time_min)-time
+                    speed_by_driver.append(straight_speeds.max())
+                speeds_by_straight.append(speed_by_driver)
+                straights_deltas.append(time)
+            except: pass
+
+        # Now calculate the speeds by corner as well as the center of the corner
+        # it also calculates the time, but that isn't displayed because it's broken
+        speeds_by_corner = []
+        corners_deltas = []
+        corners_new = []
+        for corner in corners:
+            try:
+                speed_by_driver2 = []
+                time = 0
+                for tel, interp_lap in zip(list_telemetry, fully_interpolated_laps):
+                    corner_speeds = tel['Speed'].loc[(tel['Distance'] >= corner[0]) & (tel['Distance'] <= corner[1])]
+
+                    if not corner_speeds.empty:
+
+                        min_speed_idx = corner_speeds.idxmin()  # indice della velocità minima
+                        min_speed = corner_speeds.loc[min_speed_idx]
+                        min_distance = tel['Distance'].loc[min_speed_idx]
+
+                        distance_minus_200 = min_distance - 200
+                        idx_minus_200 = (tel['Distance'] - distance_minus_200).abs().idxmin()
+                        distance_plus_200 = min_distance + 200
+                        idx_plus_200 = (tel['Distance'] - distance_plus_200).abs().idxmin()
+
+                        time = delta_time[idx_plus_200] - delta_time[idx_minus_200]
+                        speed_by_driver2.append(corner_speeds.min())
+                    else: continue
+                corners_new.append((min_distance-200,min_distance+200))
+                speeds_by_corner.append(speed_by_driver2)
+                corners_deltas.append(time)
+            except:pass
+
+
+        speeds_mean1= []
+        for i in speeds_by_straight:
+            speeds_mean1.append((i[0]+i[1])/2)
+        speeds_mean1.sort(reverse=True)
+        speeds_mean = speeds_mean1[:NSTRAIGHTS]
+
+        corners_mean1=[]
+        for x in speeds_by_corner:
+            corners_mean1.append((x[0]+x[1])/2)
+        corners_mean1.sort()
+        corners_mean = corners_mean1[:NCORNERS]
+
+        for straight, speed_by_driver in zip(straights, speeds_by_straight):
+            if (speed_by_driver[0] + speed_by_driver[1]) / 2 in speeds_mean:
+                pos = straight[1]
+                sorted_data = sorted(zip(drivers, speed_by_driver, colors), key=lambda x: x[1], reverse=True)
+                max_speed = sorted_data[0][1]  # Velocità massima
+                base_y = max_speed+16  # Altezza fissa per il primo valore
+                spacing = 14   # Distanza fissa tra le scritte
+                
+                for idx, (driver, driver_speed, color) in enumerate(sorted_data):
+                    delta = max_speed - driver_speed
+                    speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
+                    ax[0].text(pos + 65, base_y - (idx * spacing), speed_text, 
+                            fontsize=10, fontweight='semibold', color=color, 
+                            verticalalignment='top', horizontalalignment='center')
+                    
+
+        for corner, speed_by_driver2 in zip(corners, speeds_by_corner):
+            if (speed_by_driver2[0] + speed_by_driver2[1]) / 2 in corners_mean:
+                pos = corner[0]
+                sorted_data = sorted(zip(drivers, speed_by_driver2, colors), key=lambda x: x[1], reverse=True)
+                max_speed = sorted_data[0][1]  # Velocità massima
+                base_y = max_speed +20  # Altezza fissa per il primo valore
+                spacing = 14   # Distanza fissa tra le scritte
+                
+                for idx, (driver, driver_speed, color) in enumerate(sorted_data):
+                    delta = max_speed - driver_speed
+                    speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
+                    ax[0].text(pos - 60, base_y - (idx * spacing), speed_text, 
+                            fontsize=10, fontweight='semibold', color=color, 
+                            verticalalignment='top', horizontalalignment='center')
+
+        prev_corner=(-100,-100)
+        for time_corner, corner in zip(corners_deltas, corners_new):
+            if corner[0]-prev_corner[1] > 50:
+                pos = statistics.mean(corner)
+                if time_corner>0:
+                    text = f' -{time_corner:.3f} '
+                    color = colors[0]
+                else:
+                    text = f' {time_corner:.3f} '
+                    color = colors[1]
+                ax[4].text(pos-100, min(delta_time)+0.0, text, fontsize=SIZE_GAP, fontweight= 'semibold', color=color, verticalalignment='top')
+                '''ax[0].axvline(x=corner[0], linewidth=1, color='green', alpha = 1)
+                ax[0].axvline(x=corner[1], linewidth=1, color='green', alpha = 1)
+                ax[4].axvline(x=corner[0], linewidth=1, color='green', alpha = 1)
+                ax[4].axvline(x=corner[1], linewidth=1, color='green', alpha = 1)'''
+                prev_corner=corner
+            #ax[4].axvspan(corner[0], corner[1], color=color, alpha=0.2)
+
+        img1 = mpimg.imread(f'iurla_f1/images/{drivers[0].lower()}.png')
+        img2 = mpimg.imread(f'iurla_f1/images/{drivers[1].lower()}.png')
+        tire1 = mpimg.imread(f'iurla_f1/images/{list_compounds[0]}.png')
+        tire2 = mpimg.imread(f'iurla_f1/images/{list_compounds[1]}.png')
+
+        drivers_images = [img1, img2]
+        tire_images = [tire1, tire2]
+        driver_positions = [0.75, 0.30]
+        i=0
+        for driver, tire, text, y_pos in zip(drivers_images, tire_images, list_legend, driver_positions):
+            imagebox_driver = OffsetImage(driver, zoom=0.15)  # Modifica zoom se necessario
+            ab_driver = AnnotationBbox(imagebox_driver, (0.80, y_pos-0.02), xycoords='figure fraction', frameon=False)
+            fig.add_artist(ab_driver)
+            
+            imagebox_tire = OffsetImage(tire, zoom=0.065)  # Modifica zoom se necessario
+            ab_tire = AnnotationBbox(imagebox_tire, (0.92, y_pos-0.07), xycoords='figure fraction', frameon=False)
+            fig.add_artist(ab_tire)
+
+            fig.text(0.92, y_pos+0.02, f'{text[:8]}', fontsize=20, ha='center', fontname='Verdana Pro', fontweight='semibold', color='white', verticalalignment='center')
+            fig.text(0.92, y_pos, f'{text[8:]}', fontsize=15, ha='center', fontname='Verdana Pro', fontweight='semibold', color='white', verticalalignment='center') 
+            fig.text(0.805, y_pos-0.16, str(drivers[i]), fontsize=21, ha='center', fontname='Verdana Pro', fontweight='semibold', color=colors[i], verticalalignment='center')
+            line = Line2D([0.77, 0.84], [y_pos-0.185, y_pos-0.185], color=colors[i], lw=4)
+            fig.add_artist(line)
+            i+=1
+
+
+        if list_sectors[0][0]<list_sectors[1][0]:
+            fig.text(0.92, 0.63, list_sectors[0][0], ha="center", fontsize=15, color='green', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.18, list_sectors[1][0], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        elif list_sectors[0][0]>list_sectors[1][0]:
+            fig.text(0.92, 0.63, list_sectors[0][0], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.18, list_sectors[1][0], ha="center", fontsize=15, color='green', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        else:
+            fig.text(0.92, 0.63, list_sectors[0][0], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.18, list_sectors[1][0], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        if list_sectors[0][1]<list_sectors[1][1]:
+            fig.text(0.92, 0.60, list_sectors[0][1], ha="center", fontsize=15, color='green', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.15, list_sectors[1][1], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        elif list_sectors[0][1]>list_sectors[1][1]:
+            fig.text(0.92, 0.60, list_sectors[0][1], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.15, list_sectors[1][1], ha="center", fontsize=15, color='green', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        else:
+            fig.text(0.92, 0.60, list_sectors[0][1], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.15, list_sectors[1][1], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        if list_sectors[0][2]<list_sectors[1][2]:
+            fig.text(0.92, 0.57, list_sectors[0][2], ha="center", fontsize=15, color='green', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.12, list_sectors[1][2], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        elif list_sectors[0][2]>list_sectors[1][2]:
+            fig.text(0.92, 0.57, list_sectors[0][2], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.12, list_sectors[1][2], ha="center", fontsize=15, color='green', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+        else:
+            fig.text(0.92, 0.57, list_sectors[0][2], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+            fig.text(0.92, 0.12, list_sectors[1][2], ha="center", fontsize=15, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
+
+
+        plt.tight_layout()    
+        fig.subplots_adjust(hspace = 0.0)
+
+        plt.xlim(-5,max(list_telemetry[0]['Distance'])+50)
+        plt.subplots_adjust(left=None, bottom=None, right=None, top=None, wspace=None, hspace=None)
+
+        fig.text(0.04, 0.96, f'{grand_prix} GP ANALYSIS', fontsize=17, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center')
+        fig.text(0.375, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
+        return fig
+    
+    except: 
         return None
 
 if __name__ == "__main__":
