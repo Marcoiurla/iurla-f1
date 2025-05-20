@@ -411,6 +411,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+                                    
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -464,6 +475,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -517,6 +539,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -570,6 +603,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -617,6 +661,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -665,6 +720,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -713,6 +779,17 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
+
+                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                        with col4:
+                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        with col5:
+                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                        
+                                        laps = [lap1,lap2]
+                                    else: 
+                                        laps = []
+                                        
                                     with col6:
                                         st.markdown("""
                                             <style>
@@ -741,9 +818,9 @@ def run_streamlit_app():
             submitted = st.form_submit_button("🏎️ START ANALYSIS", use_container_width=True)
         
     if submitted:
-        #try:
+        try:
             on_load_session(int(year), grand_prix, session_type, driver1, driver2, driverss, show_plots, laps)
-        #except:
+        except:
             st.error(f"**⚠️ ENTER ALL THE DATA.**")
 
     
