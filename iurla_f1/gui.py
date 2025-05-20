@@ -345,7 +345,7 @@ def run_streamlit_app():
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
                                     
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                    if session_type == 'RACE' or session_type == 'SPRINT':
                                         with col4:
                                             lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
                                         with col5:
@@ -412,7 +412,7 @@ def run_streamlit_app():
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" ", [""] + list(drivers), index=0)
 
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
+                                    if session_type == 'RACE' or session_type == 'SPRINT':
                                         with col4:
                                             lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
                                         with col5:
