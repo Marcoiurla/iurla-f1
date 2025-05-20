@@ -42,7 +42,7 @@ def load_session_async(year, grand_prix, session_type):
 
 # Funzione per caricare e memorizzare la sessione se non già caricata
 def get_cached_session(year, grand_prix, session_type):
-    with fastf1.Cache.enable_cache('cache'):
+    with fastf1.Cache.enable_cache(Path('cache')):
         key = f"{year}_{grand_prix}_{session_type}"
         if key not in st.session_state:
             try:
