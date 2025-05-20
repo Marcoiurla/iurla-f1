@@ -8,7 +8,6 @@ pandas
 timple
 scipy
 altair
-io
 base64
 datetime
 statistics
