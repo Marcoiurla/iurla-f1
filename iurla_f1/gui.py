@@ -316,7 +316,7 @@ def run_streamlit_app():
                         event = fastf1.get_event(int(year), gp)
                         gp_datetime = event['Session1DateUtc'].to_pydatetime()
                         now = datetime.datetime.utcnow()  # Oppure .now() se vuoi confrontare in locale
-                        if now < gp_datetime:
+                        if now > gp_datetime:
                             gp_list2.append(gp)
                             
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
