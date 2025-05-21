@@ -404,7 +404,7 @@ def run_streamlit_app():
 
                 elif int(year) == 2024:
                     gp_list=["BAHRAIN", "SAUDI ARABIA", "AUSTRALIA", "JAPAN", "CHINA", "MIAMI", "IMOLA",
-                                                        "MONACO", "CANADA", "SPAIN", "AUSTRIA", "GREAT BRITAIN", "HUNGARY", "BELGIUM",
+                                                        "MONACO", "CANADA", "SPAIN", "AUSTRIA", "SILVERSTONE", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
                     gp_list=gp_list[::-1]
@@ -470,7 +470,7 @@ def run_streamlit_app():
                 
                 elif int(year) == 2023:
                     gp_list=["BAHRAIN", "SAUDI ARABIA", "AUSTRALIA", "AZERBAIJAN", "MIAMI",
-                                                        "MONACO", "SPAIN", "CANADA", "AUSTRIA", "GREAT BRITAIN", "HUNGARY", "BELGIUM",
+                                                        "MONACO", "SPAIN", "CANADA", "AUSTRIA", "SILVERSTONE", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "SINGAPORE", "JAPAN", "QATAR", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "LAS VEGAS", "ABU DHABI"]
                     gp_list=gp_list[::-1]
@@ -535,7 +535,7 @@ def run_streamlit_app():
                     
                 elif int(year) == 2022:
                     gp_list=["BAHRAIN", "SAUDI ARABIA", "AUSTRALIA", "IMOLA", "MIAMI", "SPAIN",
-                                                        "MONACO", "AZERBAIJAN", "CANADA", "GREAT BRITAIN", "AUSTRIA", "FRANCE", "HUNGARY", "BELGIUM",
+                                                        "MONACO", "AZERBAIJAN", "CANADA", "SILVERSTONE", "AUSTRIA", "FRANCE", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "SINGAPORE", "JAPAN", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "ABU DHABI"]
                     gp_list=gp_list[::-1]
@@ -600,7 +600,7 @@ def run_streamlit_app():
                 
                 elif int(year) == 2021:
                     gp_list=["BAHRAIN", "IMOLA", "PORTUGAL", "SPAIN", "MONACO", "AZERBAIJAN", "FRANCE",
-                                                        "STYRIA", "AUSTRIA", "GREAT BRITAIN", "HUNGARY", "BELGIUM",
+                                                        "STYRIA", "AUSTRIA", "SILVERSTONE", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "RUSSIA", "TURKEY", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "QATAR", "SAUDI ARABIA", "ABU DHABI"]
                     gp_list=gp_list[::-1]
@@ -664,7 +664,7 @@ def run_streamlit_app():
                                 return
                 
                 elif int(year) == 2020:
-                    gp_list=["AUSTRIA", "STYRIA", "HUNGARY", "GREAT BRITAIN", "SPAIN", "BELGIUM", "MONZA",
+                    gp_list=["AUSTRIA", "STYRIA", "HUNGARY", "SILVERSTONE", "SPAIN", "BELGIUM", "MONZA",
                                                         "TUSCANY", "RUSSIA", "EIFEL", "PORTUGAL", "IMOLA",
                                                         "TURKEY", "BAHRAIN", "SAKHIR", "ABU DHABI"]
                     gp_list=gp_list[::-1]
@@ -724,7 +724,7 @@ def run_streamlit_app():
                     
                 elif int(year) == 2019:
                     gp_list=["AUSTRALIA", "BAHRAIN", "CHINA", "AZERBAIJAN", "SPAIN", "MONACO", "CANADA", "FRANCE",
-                                                        "AUSTRIA", "GREAT BRITAIN", "GERMANY", "HUNGARY", "BELGIUM",
+                                                        "AUSTRIA", "SILVERSTONE", "GERMANY", "HUNGARY", "BELGIUM",
                                                         "MONZA", "SINGAPORE", "RUSSIA", "JAPAN", "MEXICO", "UNITED STATES",
                                                         "BRAZIL", "ABU DHABI"]
                     gp_list=gp_list[::-1]
@@ -784,7 +784,7 @@ def run_streamlit_app():
 
                 elif int(year) == 2018:
                     gp_list=["AUSTRALIA", "BAHRAIN", "CHINA", "AZERBAIJAN", "SPAIN", "MONACO", "CANADA", "FRANCE",
-                                                        "AUSTRIA", "GREAT BRITAIN", "GERMANY", "HUNGARY", "BELGIUM",
+                                                        "AUSTRIA", "SILVERSTONE", "GERMANY", "HUNGARY", "BELGIUM",
                                                         "MONZA", "SINGAPORE", "RUSSIA", "JAPAN", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "ABU DHABI"]
                     gp_list=gp_list[::-1]
