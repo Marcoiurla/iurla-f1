@@ -239,12 +239,19 @@ def run_streamlit_app():
         )
         st.markdown("---")
         st.markdown("📬 Reach me out: **iurlandino.marco@gmail.com**", unsafe_allow_html=True)
-        st.markdown("""<a href="https://www.linkedin.com/in/marco-iurlandino-973964264/" target="_blank">
-                        <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn" width="35">
-                    </a>""", unsafe_allow_html=True)
-        st.markdown("""<a href="https://www.buymeacoffee.com/quantumf1" target="_blank">
-                        <img src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg" alt="Buy Me a Coffee" width="140">
-                    </a>""", unsafe_allow_html=True)
+        st.markdown(
+        """
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="https://www.linkedin.com/in/marco-iurlandino-973964264/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn" width="35">
+            </a>
+            <a href="https://www.buymeacoffee.com/quantumanalytics" target="_blank">
+                <img src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg" alt="Buy Me a Coffee" width="35">
+            </a>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 
