@@ -249,7 +249,7 @@ def run_streamlit_app():
                 <img src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg" alt="Buy Me a Coffee" width="28">
             </a>
             <a href="https://www.instagram.com/marco_iurla/" target="_blank">
-                <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="30">
+                <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="35">
             </a>
         </div>
         """,
