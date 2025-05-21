@@ -248,6 +248,9 @@ def run_streamlit_app():
             <a href="https://www.buymeacoffee.com/quantumf1" target="_blank">
                 <img src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg" alt="Buy Me a Coffee" width="28">
             </a>
+            <a href="https://www.instagram.com/marco_iurla/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="30">
+            </a>
         </div>
         """,
         unsafe_allow_html=True,
