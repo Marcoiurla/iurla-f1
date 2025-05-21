@@ -7,8 +7,16 @@ import datetime
 
 from fastf1 import get_session
 from fastf1._api import driver_info
-
+if 'driver_cache' not in st.session_state:
+    st.session_state.driver_cache = {}
 def get_driver_abbreviations_fast(year, grand_prix, session_type):
+    # Accesso abbreviato al cache
+    cache = st.session_state.driver_cache
+
+    # Check se già in cache
+    if year in cache and grand_prix in cache[year] and session_type in cache[year][grand_prix]:
+        return cache[year][grand_prix][session_type]
+
     try:
         session = get_session(year, grand_prix, session_type)
         session._load_session_info()  # carica solo info base come api_path
@@ -20,8 +28,15 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
             v['Tla'] for v in drv_info.values()
             if isinstance(v, dict) and 'Tla' in v
         ]
+        # Inserisci nel cache
+        if year not in cache:
+            cache[year] = {}
+        if grand_prix not in cache[year]:
+            cache[year][grand_prix] = {}
 
-        return sorted(set(drivers))
+        cache[year][grand_prix][session_type] = sorted(set(drivers))
+
+        return cache[year][grand_prix][session_type]
 
     except Exception as e:
         st.error(f"⚠️ {e}")
