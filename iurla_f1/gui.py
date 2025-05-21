@@ -392,6 +392,7 @@ def run_streamlit_app():
                                                         "MONACO", "CANADA", "SPAIN", "AUSTRIA", "GREAT BRITAIN", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
                     
@@ -457,6 +458,7 @@ def run_streamlit_app():
                                                         "MONACO", "SPAIN", "CANADA", "AUSTRIA", "GREAT BRITAIN", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "SINGAPORE", "JAPAN", "QATAR", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "LAS VEGAS", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
 
@@ -521,6 +523,7 @@ def run_streamlit_app():
                                                         "MONACO", "AZERBAIJAN", "CANADA", "GREAT BRITAIN", "AUSTRIA", "FRANCE", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "SINGAPORE", "JAPAN", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
                     
@@ -585,6 +588,7 @@ def run_streamlit_app():
                                                         "STYRIA", "AUSTRIA", "GREAT BRITAIN", "HUNGARY", "BELGIUM",
                                                         "NETHERLANDS", "MONZA", "RUSSIA", "TURKEY", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "QATAR", "SAUDI ARABIA", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
                     
@@ -648,6 +652,7 @@ def run_streamlit_app():
                     gp_list=["AUSTRIA", "STYRIA", "HUNGARY", "GREAT BRITAIN", "SPAIN", "BELGIUM", "MONZA",
                                                         "TUSCANY", "RUSSIA", "EIFEL", "PORTUGAL", "IMOLA",
                                                         "TURKEY", "BAHRAIN", "SAKHIR", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
                     
@@ -707,6 +712,7 @@ def run_streamlit_app():
                                                         "AUSTRIA", "GREAT BRITAIN", "GERMANY", "HUNGARY", "BELGIUM",
                                                         "MONZA", "SINGAPORE", "RUSSIA", "JAPAN", "MEXICO", "UNITED STATES",
                                                         "BRAZIL", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
                     
@@ -766,6 +772,7 @@ def run_streamlit_app():
                                                         "AUSTRIA", "GREAT BRITAIN", "GERMANY", "HUNGARY", "BELGIUM",
                                                         "MONZA", "SINGAPORE", "RUSSIA", "JAPAN", "UNITED STATES", "MEXICO",
                                                         "BRAZIL", "ABU DHABI"]
+                    gp_list=gp_list[::-1]
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
                     grand_prix = st.selectbox("", [""] + gp_list, index=0)
                     
