@@ -311,8 +311,16 @@ def run_streamlit_app():
                                 "MONACO", "SPAIN", "CANADA", "AUSTRIA", "GREAT BRITAIN", "BELGIUM", "HUNGARY",
                                 "NETHERLANDS", "MONZA", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
                                 "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
+                    gp_list2 = []
+                    for gp in gp_list.reverse():
+                        event = fastf1.get_event(int(year), gp)
+                        gp_datetime = event['Session1DateUtc'].to_pydatetime()
+                        now = datetime.datetime.utcnow()  # Oppure .now() se vuoi confrontare in locale
+                        if now < gp_datetime:
+                            gp_list2.append(gp)
+                            
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox("", [""] + gp_list, index=0)
+                    grand_prix = st.selectbox("", [""] + gp_list2, index=0)
 
                     if grand_prix:
                         event = fastf1.get_event(int(year), grand_prix)
