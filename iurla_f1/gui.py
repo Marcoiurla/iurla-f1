@@ -312,7 +312,7 @@ def run_streamlit_app():
                                 "NETHERLANDS", "MONZA", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
                                 "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
                     gp_list2 = []
-                    for gp in gp_list.reverse():
+                    for gp in gp_list[::-1]:
                         event = fastf1.get_event(int(year), gp)
                         gp_datetime = event['Session1DateUtc'].to_pydatetime()
                         now = datetime.datetime.utcnow()  # Oppure .now() se vuoi confrontare in locale
