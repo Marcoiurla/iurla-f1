@@ -242,6 +242,9 @@ def run_streamlit_app():
         st.markdown("""<a href="https://www.linkedin.com/in/marco-iurlandino-973964264/" target="_blank">
                         <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn" width="35">
                     </a>""", unsafe_allow_html=True)
+        st.markdown("""<a href="https://www.buymeacoffee.com/quantumf1" target="_blank">
+                        <img src="https://github.com/Marcoiurla/iurla-f1/tree/main/iurla_f1/images/quantum2.png" alt="Buy Me a Coffee" width="35">
+                    </a>""", unsafe_allow_html=True)
 
 
 
