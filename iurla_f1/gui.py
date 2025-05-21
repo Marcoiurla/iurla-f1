@@ -329,7 +329,7 @@ def run_streamlit_app():
                     gp_list2 = []
                     for gp in gp_list[::-1]:
                         event = fastf1.get_event(int(year), gp)
-                        gp_datetime = event['Session1DateUtc'].to_pydatetime()
+                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=UTC).to_pydatetime()
                         now = datetime.now(UTC)
                         if now > gp_datetime:
                             gp_list2.append(gp)
@@ -339,7 +339,7 @@ def run_streamlit_app():
 
                     if grand_prix:
                         event = fastf1.get_event(int(year), grand_prix)
-                        gp_datetime = event['Session1DateUtc'].to_pydatetime()
+                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=UTC).to_pydatetime()
                         now = datetime.now(UTC)
                         if now < gp_datetime:
                             with col3:
