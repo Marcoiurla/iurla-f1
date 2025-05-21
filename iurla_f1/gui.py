@@ -317,7 +317,7 @@ def run_streamlit_app():
 
         with col1:
             st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">📆 SELECT YEAR</p>', unsafe_allow_html=True)
-            year = st.selectbox("", [""] + ["2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"], index=0, label_visibility="hidden")
+            year = st.selectbox(".", [""] + ["2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"], index=0, label_visibility="hidden")
 
         if year:
             with col2:
@@ -335,7 +335,7 @@ def run_streamlit_app():
                             gp_list2.append(gp)
                             
                     st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox("", [""] + gp_list2, index=0, label_visibility="hidden")
+                    grand_prix = st.selectbox(".", [""] + gp_list2, index=0, label_visibility="hidden")
 
                     if grand_prix:
                         event = fastf1.get_event(int(year), grand_prix)
@@ -348,11 +348,11 @@ def run_streamlit_app():
                         if event.EventFormat == 'conventional':
                             with col3:
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox("", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
                         else:
                             with col3:
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox("", [""] + ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
                             
                         if session_type:    
                             try:
@@ -366,7 +366,7 @@ def run_streamlit_app():
                                         driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(" ", [""] + list(drivers), index=0, label_visibility="hidden")
+                                        driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
                                     
                                     if session_type == 'RACE' or session_type == 'SPRINT':
                                         with col4:
