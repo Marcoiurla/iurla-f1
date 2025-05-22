@@ -330,7 +330,7 @@ def run_streamlit_app():
 
         with col1:
             st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">📆 SELECT YEAR</p>', unsafe_allow_html=True)
-            year = st.selectbox(".", [""] + ["2025", "2024"], index=0, label_visibility="hidden") #, "2023", "2022", "2021", "2020", "2019", "2018"
+            year = st.selectbox(".", [""] + ["2025", "2024"], index=0, label_visibility="hidden") #, "2023", "2022", "2021", "2020", "2019", "2018" 
 
         if year:
             with col2:
