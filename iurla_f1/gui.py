@@ -275,7 +275,7 @@ def run_streamlit_app():
             .subtitle {
                 font-size: 25px;
                 font-style: italic;
-                color: #dbd9d9;
+                
                 margin-bottom: 20px;
             }
             .details{
