@@ -132,8 +132,8 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                     if fig is not None:
                         show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
                         with st.expander("📋 Analisi AI della telemetria", expanded=True):
-                        for comment in comments_all:
-                            st.markdown(f"{comment}")
+                            for comment in comments_all:
+                                st.markdown(f"{comment}")
                 else:
                     lap1 = int(laps[0])
                     lap2 = int(laps[1])
