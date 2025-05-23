@@ -1223,7 +1223,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             #plt.xlabel('\nLap fastest minisectors comparison', fontsize=25)
             plt.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
             plt.gca().invert_yaxis()
-            
+            plt.margins(x=0.05, y=0.05)
             if details:
                 # Find the coordinates of the start/finish line
                 start_finish_line = telemetry.loc[telemetry['Distance'] == 0, ['X', 'Y']].iloc[0]
