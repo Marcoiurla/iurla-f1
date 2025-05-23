@@ -15,6 +15,7 @@ from scipy.spatial import ConvexHull
 from scipy.signal import savgol_filter
 from timple.timedelta import strftimedelta
 import statistics
+import random
 import altair as alt
 import numpy as np
 import itertools as it
@@ -1592,6 +1593,542 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                 prev_corner=corner
             #ax[4].axvspan(corner[0], corner[1], color=color, alpha=0.2)
 
+
+
+
+
+
+
+
+
+
+      
+      
+        # Frasi per curve lente
+        phrases_similar_low = [
+            "Nelle curve lente, i due piloti mostrano una velocità media molto simile.",
+            "La performance nelle curve a bassa velocità è bilanciata tra i due.",
+            "Non emergono differenze rilevanti nelle curve lente.",
+            "La velocità media nelle curve lente è pressoché identica per entrambi.",
+            "I due piloti si equivalgono nelle curve a bassa velocità.",
+            "La guida nelle sezioni lente è simile tra i due contendenti.",
+            "Nessun vantaggio chiaro nelle curve lente.",
+            "Differenze minime nella velocità media delle curve lente.",
+            "Entrambi mostrano una prestazione comparabile nelle curve lente.",
+            "Situazione molto equilibrata nelle curve lente.",
+            "", "", "", "", "", "", ""
+
+        ]
+
+        phrases_better_low = [
+            "{} ha mostrato una velocità media superiore nelle curve lente, segno di maggior grip meccanico in percorrenza.",
+            "Nelle curve a bassa velocità, {} risulta leggermente più efficace.",
+            "{} sembra affrontare meglio le curve lente rispetto al rivale.",
+            "{} mostra maggiore controllo e velocità nelle curve a bassa andatura.",
+            "Nelle curve lente, emerge una leggera superiorità da parte di {}.",
+            "Nelle sezioni più lente del tracciato, {} è stato mediamente più rapido.",
+            "{} ha interpretato meglio le curve lente in termini di velocità media.",
+            "{} mostra maggiore confidenza nelle curve lente.",
+            "La velocità media nelle curve lente premia leggermente {}.",
+            "{} gestisce meglio le curve a bassa velocità."
+        ]
+
+        # Frasi per curve veloci
+        phrases_similar_high = [
+            "Nelle curve veloci, i due piloti mostrano una velocità media molto simile.",
+            "La prestazione nelle curve ad alta velocità è quasi identica.",
+            "Non si evidenziano grandi differenze nelle curve veloci.",
+            "Velocità media quasi uguale nelle sezioni veloci.",
+            "I due piloti si equivalgono nelle curve ad alta velocità.",
+            "Equilibrio totale nelle curve veloci.",
+            "I dati mostrano parità nelle curve rapide.",
+            "La velocità in percorrenza delle curve veloci è simile per entrambi.",
+            "Nessuno dei due prevale nelle curve ad alta velocità.",
+            "Le curve veloci non fanno emergere differenze marcate.",
+            "", "", "", "", "", "", ""
+        ]
+
+        phrases_better_high = [
+            "{} ha mostrato una velocità media più alta nelle curve veloci, segno di maggiore stabilità e fiducia.",
+            "Nelle curve rapide, {} ha avuto un vantaggio di velocità media.",
+            "{} affronta meglio le curve ad alta velocità, dimostrando di generare più carico.",
+            "{} si dimostra più efficace nelle sezioni veloci del tracciato.",
+            "Dalle curve veloci emerge un vantaggio per {}.",
+            "{} è stato più incisivo nelle curve ad alta velocità.",
+            "{} mostra più confidenza nelle curve veloci.",
+            "{} riesce a tenere più velocità nelle curve rapide rispetto all’avversario.",
+            "Prestazione superiore per {} nelle curve ad alta velocità.",
+            "Nelle curve veloci, la media di velocità favorisce {}."
+        ]
+
+        '''mean_high = [tel.loc[(tel['Speed'] > 200) & (tel['Speed'] < 285), 'Speed'].mean() for tel in list_telemetry]
+        mean_low = [tel.loc[(tel['Speed'] > 30) & (tel['Speed'] < 170), 'Speed'].mean() for tel in list_telemetry]
+
+        diff_low = abs(mean_low[0] - mean_low[1])
+        diff_high = abs(mean_high[0] - mean_high[1])
+        print(diff_low, diff_high)
+        threshold = 2.9  # puoi regolare questo valore
+
+        # Output analisi curve lente
+        if diff_low < threshold:
+            print("🐌", random.choice(phrases_similar_low))
+        else:
+            better_low = drivers[0] if mean_low[0] > mean_low[1] else drivers[1]
+            print("🐌", random.choice(phrases_better_low).format(better_low))
+
+        # Output analisi curve veloci
+        if diff_high < threshold:
+            print("💨", random.choice(phrases_similar_high))
+        else:
+            better_high = drivers[0] if mean_high[0] > mean_high[1] else drivers[1]
+            print("💨", random.choice(phrases_better_high).format(better_high))'''
+
+        slow_curves = [c for c in speeds_by_corner if np.mean(c) < 170]
+        fast_curves = [c for c in speeds_by_corner if np.mean(c) >= 170]
+
+        threshold = 2.5
+        def analyze_curves(curves, phrases_equal, phrases_diff, tipo):
+            if not curves:
+                print(f"⚠️ Nessuna curva {tipo} trovata nei dati.")
+                return
+
+            curves = np.array(curves)
+            mean_0 = curves[:, 0].mean()
+            mean_1 = curves[:, 1].mean()
+            diff = abs(mean_0 - mean_1)
+
+            #print(f"📈 Curve {tipo}: media velocità - {drivers[0]} = {mean_0:.1f} km/h, {drivers[1]} = {mean_1:.1f} km/h")
+            results = []
+            if diff < threshold:
+                results.append("" + random.choice(phrases_equal))
+            else:
+                better = drivers[0] if mean_0 > mean_1 else drivers[1]
+                results.append("🏁 " + random.choice(phrases_diff).format(better))
+
+            return results
+
+        # Esecuzione
+        comments_slow = analyze_curves(slow_curves, phrases_similar_low, phrases_better_low, "lente")
+        comments_fast = analyze_curves(fast_curves, phrases_similar_high, phrases_better_high, "veloci")
+
+
+
+
+
+
+
+
+
+        threshold = 2.0  # differenza trascurabile in km/h
+
+        phrases_straight = [
+            "{} ha tenuto velocità maggiori nei rettilinei.",
+            "Nei tratti dritti, {} è stato più rapido.",
+            "{} mostra un vantaggio in termini di top speed.",
+            "{} mostra un vantaggio in termini di top speed.",
+            "Velocità media migliore nei rettilinei per {}.",
+            "{} ha avuto la meglio nei tratti più veloci del tracciato."
+        ]
+
+        def analyze_straight(speeds):
+            speeds = np.array(speeds)
+            mean_0 = speeds[:, 0].mean()
+            mean_1 = speeds[:, 1].mean()
+            diff = abs(mean_0 - mean_1)
+
+            #results.append(f"📈 Rettilinei – media: {drivers[0]} = {mean_0:.1f} km/h, {drivers[1]} = {mean_1:.1f} km/h")
+            results = []
+            if diff > threshold:
+                better = drivers[0] if mean_0 > mean_1 else drivers[1]
+                results.append("🏁 " + random.choice(phrases_straight).format(better))
+            return results
+
+    
+
+        comments_straight = analyze_straight(speeds_by_straight)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        phrases_similar_traction = [
+            "I due piloti hanno una trazione media molto simile nelle curve lente. Nessuna conclusione chiara.",
+            "Non emergono differenze significative in termini di trazione nelle curve a bassa velocità.",
+            "La performance in uscita dalle curve lente è pressoché identica per entrambi.",
+            "Entrambi i piloti mostrano un livello simile di trazione nelle sezioni lente.",
+            "La trazione media nelle curve lente è bilanciata tra i due piloti.",
+            "I dati indicano una parità in termini di efficienza in uscita di curva.",
+            "Non si osservano vantaggi chiari in trazione nelle curve più lente.",
+            "La differenza in trazione nelle curve lente è trascurabile.",
+            "Nessuno dei due piloti sembra prevalere in modo netto in trazione nelle curve lente.",
+            "La trazione in uscita dalle curve lente è praticamente equivalente per entrambi.",
+            "", "", "", "", "", "", "", "", "", ""
+
+        ]
+
+        # Frasi per chi ha trazione migliore
+        phrases_better_traction = [
+            "{} ha mostrato una trazione media migliore nelle curve lente, segno di maggiore efficacia in uscita di curva.",
+            "Con una trazione media più alta, {} sembra riuscire a scaricare meglio la potenza nelle curve lente.",
+            "{} è risultato più efficace in fase di trazione nelle curve a bassa velocità.",
+            "{} dimostra una trazione superiore, con una maggiore velocità media per metro nelle curve lente.",
+            "Il dato medio suggerisce che {} abbia una gestione più efficace dell’aderenza in uscita dalle curve lente.",
+            "{} sembra riuscire a sfruttare meglio il grip in trazione nelle sezioni lente.",
+            "La performance di {} in trazione nelle curve lente è leggermente superiore.",
+            "{} mostra maggiore capacità di trazione nelle curve a bassa velocità.",
+            "{} riesce ad accelerare meglio dalle curve lente rispetto al rivale.",
+            "Dalle curve lente, {} esce con una trazione media più incisiva."
+        ]
+        traction_comparison = []
+        threshold = 0.1  # soglia minima per una differenza significativa
+
+        scores = {drivers[0]: [], drivers[1]: []}
+
+        #print("\n📊 Confronto TRAZIONE tra", drivers[0], "e", drivers[1])
+
+        for i, (start, end) in enumerate(corners):
+            curve_data = []
+            skip_curve = False
+
+            for idx, tel in enumerate(list_telemetry):
+                tel_curve = tel[(tel['Distance'] >= start) & (tel['Distance'] <= end)]
+
+                if tel_curve.empty:
+                    skip_curve = True
+                    break
+
+                v_min = tel_curve['Speed'].min()
+                if v_min >= 160:
+                    skip_curve = True
+                    break
+
+                exit_dist = end
+                after_dist = exit_dist + 20
+
+                if tel['Distance'].max() < after_dist:
+                    skip_curve = True
+                    break
+
+                try:
+                    v_exit = tel.loc[tel['Distance'] >= exit_dist, 'Speed'].iloc[0]
+                    v_after = tel.loc[tel['Distance'] >= after_dist, 'Speed'].iloc[0]
+                    traction_score = (v_after - v_exit) / (after_dist - exit_dist)
+
+                    curve_data.append({
+                        'driver': drivers[idx],
+                        'traction_score': traction_score,
+                        'v_min': v_min,
+                    })
+
+                except:
+                    skip_curve = True
+                    break
+
+            if skip_curve or len(curve_data) < 2:
+                continue
+
+            for data in curve_data:
+                scores[data['driver']].append(data['traction_score'])
+
+            diff = curve_data[0]['traction_score'] - curve_data[1]['traction_score']
+
+            if abs(diff) < threshold:
+                comment = f"⚖️ Curva {i+1}: trazione simile (differenza = {abs(diff):.3f})"
+            else:
+                winner = curve_data[0]['driver'] if diff > 0 else curve_data[1]['driver']
+                comment = f"✅ Curva {i+1}: trazione migliore per {winner} (differenza = {abs(diff):.3f})"
+
+            #print(comment)
+
+        # Conclusione basata sulla media
+        mean_0 = sum(scores[drivers[0]]) / len(scores[drivers[0]]) if scores[drivers[0]] else 0
+        mean_1 = sum(scores[drivers[1]]) / len(scores[drivers[1]]) if scores[drivers[1]] else 0
+        diff_mean = abs(mean_0 - mean_1)
+
+        #print(f"{drivers[0]}: media traction = {mean_0:.3f} km/h/m")
+        #print(f"{drivers[1]}: media traction = {mean_1:.3f} km/h/m")
+
+
+        if diff_mean < threshold:
+            comments_traction = ["", random.choice(phrases_similar_traction)]
+        elif diff_mean > 0.35:
+            comments_traction = [""]
+        else:
+            better = drivers[0] if mean_0 > mean_1 else drivers[1]
+            comments_traction = ["🚀", random.choice(phrases_better_traction).format(better)]
+
+
+
+
+
+        phrases_similar = [
+            "I due piloti mostrano uno stile di frenata molto simile sul giro completo.",
+            "Non si osservano differenze significative nei tempi di frenata intensa tra i due piloti.",
+            "Entrambi i piloti hanno un approccio quasi identico nelle fasi di staccata.",
+            "I dati mostrano una parità nei momenti di full braking lungo il giro.",
+            "Non emerge un vantaggio chiaro in frenata per nessuno dei due piloti.",
+            "Il comportamento in staccata risulta bilanciato tra i due concorrenti.",
+            "Le frenate intense sono state affrontate in modo pressoché identico da entrambi.",
+            "La durata delle frenate forti è molto simile tra i due piloti.",
+            "Non si rilevano differenze rilevanti nello stile di frenata.",
+            "Entrambi mostrano una gestione simile nelle staccate decise.",
+            "", "", "", "", "", "", "", "", "", ""
+        ]
+
+        # Caso in cui un pilota frena più
+        phrases_more_braking = [
+            "{} ha trascorso meno tempo in full braking, segno di uno stile di guida più aggressivo in frenata.",
+            "{} risulta più incisivo nelle staccate, con una durata minore in frenata.",
+            "Il comportamento di {} suggerisce una tendenza a frenate più efficienti, con una decelerazione più rapida.",
+            "{} potrebbe avere un assetto più frenante, dato il tempo minore in full braking.",
+            "{} mostra una miglior efficienza nelle zone di frenata intensa.",
+            "Dai dati emerge che {} frena con meno insistenza lungo il giro, sinonimo di una frenata molto efficiente.",
+            "{} adotta un approccio più marcato nelle fasi di decelerazione, con un input di frenata deciso, ma meno prolungato.",
+            "Le frenate di {} sono meno estese rispetto all’altro pilota.",
+            "I dati suggeriscono che {} non abbia necessità di una frenata profonda."
+        ]
+
+        full_brake_times = {}
+        #print("\n🧪 Analisi full braking time (>90%) su tutto il giro")
+        for i, tel in enumerate(list_telemetry):
+            pilot = drivers[i]
+            full_brake_zone = tel[tel['Brake'] > 0.9]
+
+            brake_perc = tel['Brake']
+            brake = brake_perc.mean()*100
+            if brake > 0:
+                full_brake_times[pilot] = brake
+            #print(f"🛑 {pilot} - Percentuale in full braking : {brake:.2f} %")
+
+        # Confronto finale
+        diff_total = abs(full_brake_times[drivers[0]] - full_brake_times[drivers[1]])
+
+        if diff_total < 0.6:
+            comments_braking = ["", random.choice(phrases_similar)]
+        else:
+            better = min(full_brake_times, key=full_brake_times.get)
+            comments_braking = ["🔍", random.choice(phrases_more_braking).format(better)+'\n']
+
+
+
+
+
+
+
+
+
+
+
+
+        phrases_brake_later = [
+            "- Alla curva {curve}, {driver} ha ritardato la frenata di circa {diff} metri.",
+            "- In ingresso curva {curve}, {driver} ha frenato circa {diff} metri più tardi.",
+            "- Curva {curve}: {driver} ha posticipato la frenata di {diff} metri.",
+            "- {driver} ha tirato la staccata alla curva {curve}, frenando {diff} metri dopo.",
+            "- Alla curva {curve}, la frenata di {driver} è arrivata circa {diff} metri più in là.",
+            "- {driver} ha frenato con {diff} metri di ritardo alla curva {curve}.",
+            "- Staccata più profonda per {driver} alla curva {curve}, con {diff} metri di differenza.",
+            "- Alla curva {curve}, {driver} ha tenuto aperto il gas fino a {diff} metri più avanti.",
+            "- {driver} ha dimostrato più coraggio in curva {curve}, frenando {diff} metri dopo.",
+            "- Alla curva {curve}, {driver} ha ritardato il punto di frenata di ben {diff} metri."
+        ]
+
+        def compare_brake_points(df1, df2, driver1, driver2, circuit_info, brake_col='Brake', threshold=0.8, window=120, min_diff=15, max_diff=40, min_corner_spacing=100):
+            """Confronta i punti di frenata curva per curva tra due piloti."""
+            brake_analysis = []
+            used_corners = []
+
+            # Ordina le curve per distanza
+            corners_sorted = circuit_info.corners[circuit_info.corners['Letter'] == ''].sort_values('Distance').reset_index(drop=True)
+
+            for idx, corner in corners_sorted.iterrows():
+                curve_dist = corner['Distance']
+                curve_number = corner['Number']
+
+                # Salta se è troppo vicina alla curva precedente
+                if used_corners and abs(curve_dist - used_corners[-1]) < min_corner_spacing:
+                    continue  # Troppo vicina alla curva precedente, la saltiamo
+
+                # Estrai una finestra attorno alla curva per cercare il punto di frenata
+                df1_window = df1[(df1['Distance'] >= curve_dist - window) & (df1['Distance'] <= curve_dist + window)]
+                df2_window = df2[(df2['Distance'] >= curve_dist - window) & (df2['Distance'] <= curve_dist + window)]
+
+                df1_brake_point = df1_window[df1_window[brake_col] > threshold]
+                df2_brake_point = df2_window[df2_window[brake_col] > threshold]
+
+                if not df1_brake_point.empty and not df2_brake_point.empty:
+                    d1_brake_dist = df1_brake_point['Distance'].iloc[0]
+                    d2_brake_dist = df2_brake_point['Distance'].iloc[0]
+
+                    brake_diff = abs(d1_brake_dist - d2_brake_dist)-5
+
+                    if brake_diff >= min_diff and brake_diff <= max_diff:
+                        if d1_brake_dist > d2_brake_dist:
+                            later_driver = driver1
+                        else:
+                            later_driver = driver2
+
+                        analysis = random.choice(phrases_brake_later).format(curve=curve_number, driver=later_driver, diff=int(brake_diff))
+                        brake_analysis.append(analysis)
+
+
+                        used_corners.append(curve_dist)
+
+            return brake_analysis
+
+        comments_brake_later = compare_brake_points(list_telemetry[0], list_telemetry[1], drivers[0], drivers[1], circuit_info)
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        phrases_throttle_earlier = [
+            "- Alla curva {curve}, {driver} è andato full gas circa {diff} metri prima.",
+            "- In uscita dalla curva {curve}, {driver} ha raggiunto il 100% di gas {diff} metri prima.",
+            "- {driver} ha anticipato il full throttle alla curva {curve} di circa {diff} metri.",
+            "- Alla curva {curve}, {driver} ha messo giù tutto il gas {diff} metri prima.",
+            "- {driver} ha aperto completamente il gas {diff} metri prima dopo la curva {curve}.",
+            "- Curva {curve}: accelerazione completa anticipata da {driver} di {diff} metri.",
+            "- {driver} ha sfruttato meglio la trazione in curva {curve}, dando full gas prima di {diff} metri.",
+            "- Alla curva {curve}, {driver} ha raggiunto il 100% di acceleratore prima dell'avversario di {diff} metri.",
+            "- {driver} ha trovato grip prima dopo la curva {curve}, andando a full throttle {diff} metri prima.",
+            "- Alla curva {curve}, {driver} ha potuto spingere al massimo {diff} metri prima."
+        ]
+
+        comments_throttle = []
+        min_diff = 10  # metri
+        max_diff = 30
+        window = 70  # metri dopo la curva
+        lookback = 15 
+        for _, corner in circuit_info.corners.iterrows():
+            curve_number = corner['Number']
+            corner_distance = corner['Distance']
+
+            mask1 = (list_telemetry[0]['Distance'] >= corner_distance - lookback) & (list_telemetry[0]['Distance'] <= corner_distance + window)
+            mask2 = (list_telemetry[1]['Distance'] >= corner_distance - lookback) & (list_telemetry[1]['Distance'] <= corner_distance + window)
+
+            tel1_window = list_telemetry[0][mask1]
+            tel2_window = list_telemetry[1][mask2]
+
+            # Se entrambi sono già full gas nella zona della curva → scartare
+            throttle1_near_corner = list_telemetry[0][(list_telemetry[0]['Distance'] >= corner_distance - 5) & (list_telemetry[0]['Distance'] <= corner_distance + 5)]
+            throttle2_near_corner = list_telemetry[1][(list_telemetry[1]['Distance'] >= corner_distance - 5) & (list_telemetry[1]['Distance'] <= corner_distance + 5)]
+
+            if all(throttle1_near_corner['Throttle'] >= 96) and all(throttle2_near_corner['Throttle'] >= 96):
+                continue  # curva in rettilineo, inutile analizzare
+
+            try:
+                d1_throttle = tel1_window[tel1_window['Throttle'] >= 97]['Distance'].iloc[0]
+                d2_throttle = tel2_window[tel2_window['Throttle'] >= 97]['Distance'].iloc[0]
+            except IndexError:
+                continue  # uno dei due non è andato full gas in quel tratto
+
+            throttle_diff = abs(d1_throttle - d2_throttle)-5
+
+            if throttle_diff >= min_diff and throttle_diff <= max_diff:
+                if d1_throttle < d2_throttle:
+                    earlier_driver = drivers[0]
+                else:
+                    earlier_driver = drivers[1]
+
+                analysis = random.choice(phrases_throttle_earlier).format(curve=curve_number, driver=earlier_driver, diff=int(throttle_diff))
+                comments_throttle.append(analysis)
+
+
+
+
+
+
+
+
+
+
+
+
+
+        phrases_corner_speed = [
+            "- Alla curva {curve}, {driver} ha affrontato la curva con {diff} km/h in più.",
+            "- Curva {curve}: {driver} ha mantenuto {diff} km/h di vantaggio in percorrenza.",
+            "- {driver} ha avuto {diff} km/h in più in percorrenza nella curva {curve}.",
+            "- Alla curva {curve}, {driver} è passato {diff} km/h più veloce rispetto all'avversario.",
+            "- Nella curva {curve}, {driver} ha mostrato più velocità: {diff} km/h di differenza.",
+            "- {driver} ha percorso la curva {curve} con {diff} km/h in più di velocità media.",
+            "- Curva {curve}: {driver} ha evidenziato un vantaggio di {diff} km/h nella percorrenza.",
+            "- Alla curva {curve}, {driver} ha guadagnato {diff} km/h rispetto al rivale.",
+            "- {driver} è stato più efficace nella curva {curve}, con {diff} km/h in più.",
+            "- Nella percorrenza della curva {curve}, {driver} ha registrato {diff} km/h di delta positivo."
+        ]
+
+
+        ranges = corners
+
+        threshold_kph = 5  # differenza minima
+
+        comments_corner_speed = []
+
+        for i, ((d1, d2), (start, end)) in enumerate(zip(speeds_by_corner, ranges)):
+            range_center = (start + end) / 2
+
+            # Trova la curva più vicina al centro del range
+            closest_corner = None
+            min_distance = float('inf')
+            for _, corner in circuit_info.corners.iterrows():
+                dist = abs(corner['Distance'] - range_center)
+                if dist < min_distance:
+                    min_distance = dist
+                    closest_corner = corner
+
+            curve_number = closest_corner['Number']
+
+            diff = abs(d1 - d2)
+            if diff >= threshold_kph:
+                if d1 > d2:
+                    faster_driver = drivers[0]
+                    faster_speed = d1
+                else:
+                    faster_driver = drivers[1]
+                    faster_speed = d2
+
+                sentence = random.choice(phrases_corner_speed).format(curve=curve_number, driver=faster_driver, diff=int(diff))
+                comments_corner_speed.append(sentence)
+
+
+
+
+
+
+
+
+        comments_all = comments_slow + comments_fast + comments_straight + comments_traction + comments_braking + comments_brake_later + comments_throttle + comments_corner_speed
+
+
+
+
+
+        
+        
+
         img1 = mpimg.imread(f'iurla_f1/images/{driver1.lower()}.png')
         img2 = mpimg.imread(f'iurla_f1/images/{driver2.lower()}.png')
         tire1 = mpimg.imread(f'iurla_f1/images/{list_compounds[0]}.png')
@@ -1670,7 +2207,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         plt.tight_layout()
         fig.text(0.375, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
 
-        return fig
+        return fig, comments_all
     except:
         return None
 
