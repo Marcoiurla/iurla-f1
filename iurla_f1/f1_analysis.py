@@ -1740,7 +1740,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             results = []
             if diff > threshold:
                 better = drivers[0] if mean_0 > mean_1 else drivers[1]
-                results.append("🏁 " + random.choice(phrases_straight).format(better))
+                results.append("💨 " + random.choice(phrases_straight).format(better))
             return results
 
     
@@ -1860,12 +1860,12 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
         if diff_mean < threshold:
-            comments_traction = ["", random.choice(phrases_similar_traction)]
+            comments_traction = ["" + random.choice(phrases_similar_traction)]
         elif diff_mean > 0.35:
-            comments_traction = [""]
+            comments_traction = []
         else:
             better = drivers[0] if mean_0 > mean_1 else drivers[1]
-            comments_traction = ["🚀", random.choice(phrases_better_traction).format(better)]
+            comments_traction = ["🚀" + random.choice(phrases_better_traction).format(better)]
 
 
 
@@ -1914,10 +1914,10 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         diff_total = abs(full_brake_times[drivers[0]] - full_brake_times[drivers[1]])
 
         if diff_total < 0.6:
-            comments_braking = ["", random.choice(phrases_similar)]
+            comments_braking = ["" + random.choice(phrases_similar)]
         else:
             better = min(full_brake_times, key=full_brake_times.get)
-            comments_braking = ["🔍", random.choice(phrases_more_braking).format(better)+'\n']
+            comments_braking = ["🔍" + random.choice(phrases_more_braking).format(better)+'\n']
 
 
 
