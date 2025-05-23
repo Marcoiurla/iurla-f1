@@ -89,7 +89,7 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                 fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
                 if fig is not None:
                     show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                    with st.expander("📋 Analisi AI della telemetria", expanded=True):
+                    with st.expander("📋 Analisi AI della telemetria", expanded=False):
                         for comment in comments_all:
                             st.markdown(f"{comment}")
 
@@ -131,7 +131,7 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                     fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
                     if fig is not None:
                         show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                        with st.expander("📋 Analisi AI della telemetria", expanded=True):
+                        with st.expander("📋 Analisi AI della telemetria", expanded=False):
                             for comment in comments_all:
                                 st.markdown(f"{comment}")
                 else:
@@ -167,7 +167,7 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                 fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
                 if fig is not None:
                     show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                    with st.expander("📋 Analisi AI della telemetria", expanded=True):
+                    with st.expander("📋 Analisi AI della telemetria", expanded=False):
                         for comment in comments_all:
                             st.markdown(f"{comment}")
 
