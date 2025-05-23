@@ -180,9 +180,12 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                         show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
 
             elif session_type in ["FP1", "FP2", "FP3"]:
-                fig = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
+                fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
                 if fig is not None:
                     show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                    with st.expander("📋 Analisi AI della telemetria", expanded=True):
+                        for comment in comments_all:
+                            st.markdown(f"{comment}")
 
                 fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
                 if fig is not None:
