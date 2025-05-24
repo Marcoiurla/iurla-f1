@@ -2044,7 +2044,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             except IndexError:
                 continue  # uno dei due non è andato full gas in quel tratto
 
-            throttle_diff = abs(d1_throttle - d2_throttle)-5
+            throttle_diff = abs(d1_throttle - d2_throttle)-15
 
             if throttle_diff >= min_diff and throttle_diff <= max_diff:
                 if d1_throttle < d2_throttle:
