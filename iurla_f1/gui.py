@@ -74,7 +74,7 @@ def get_cached_session(year, grand_prix, session_type):
                 return 
         return st.session_state[key]
 
-@st.cache_data
+#@st.cache_data
 def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, show_plots, laps):
 
     if not driver1 or not driver2:
