@@ -61,7 +61,6 @@ def load_session_async(year, grand_prix, session_type):
 
 # Funzione per caricare e memorizzare la sessione se non già caricata
 def get_cached_session(year, grand_prix, session_type):
-    with fastf1.Cache.enable_cache(Path('cache')):
         key = f"{year}_{grand_prix}_{session_type}"
         if key not in st.session_state:
             try:
@@ -395,8 +394,6 @@ def run_streamlit_app():
                                     with col5:
                                         st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
                                         driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    if drivers:
-                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if session_type == 'RACE' or session_type == 'SPRINT':
                                         with col4:
@@ -424,6 +421,8 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+                                    if drivers:
+                                        load_session_async(int(year), grand_prix, session_type)
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                                 #load_session_async(int(year), grand_prix, session_type)
@@ -456,7 +455,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -492,6 +491,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
@@ -521,7 +523,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -557,6 +559,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
@@ -586,7 +591,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -622,6 +627,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
@@ -651,7 +659,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -687,6 +695,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
@@ -710,7 +721,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -746,6 +757,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
@@ -770,7 +784,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -806,6 +820,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
@@ -830,7 +847,7 @@ def run_streamlit_app():
                             try:
                                 with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     #race = get_cached_session(int(year), grand_prix, session_type)
                                     #drivers = race.results['Abbreviation'][:20]
                                     with col4:
@@ -866,6 +883,9 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+
+                                    load_session_async(int(year), grand_prix, session_type)
+                                    
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                             except:
