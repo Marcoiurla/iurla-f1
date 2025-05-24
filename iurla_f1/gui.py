@@ -252,7 +252,7 @@ def run_streamlit_app():
             """
             - Pick the **YEAR**, **GP**, **SESSION** and your **DRIVERS**
             - Toggle **SHOW EXTRA GRAPHS** to deeper insights beyond telemetry.
-            - Hit **LOAD SESSION** to unlock all the visual analytics.
+            - Hit **START ANALYSIS** to unlock all the visual analytics.
             """,
         )
         st.markdown("---")
