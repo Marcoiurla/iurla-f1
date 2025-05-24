@@ -9,6 +9,8 @@ from fastf1 import get_session
 from fastf1._api import driver_info
 if 'driver_cache' not in st.session_state:
     st.session_state.driver_cache = {}
+
+@st.cache_data(show_spinner=False)
 def get_driver_abbreviations_fast(year, grand_prix, session_type):
     # Accesso abbreviato al cache
     cache = st.session_state.driver_cache
@@ -44,6 +46,7 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
 
 import threading
 
+@st.cache_resource(show_spinner=False)
 def load_session_async(year, grand_prix, session_type):
     key = f"{year}_{grand_prix}_{session_type}"
     if key not in st.session_state:
