@@ -492,7 +492,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
@@ -560,7 +560,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
@@ -628,7 +628,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
@@ -696,7 +696,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
@@ -758,7 +758,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
@@ -821,7 +821,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
@@ -884,7 +884,7 @@ def run_streamlit_app():
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
 
-                                    load_session_async(int(year), grand_prix, session_type)
+                                        load_session_async(int(year), grand_prix, session_type)
                                     
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
