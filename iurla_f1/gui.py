@@ -384,8 +384,6 @@ def run_streamlit_app():
                                 session_type = st.selectbox(".", [""] + ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
                             
                         if session_type:   
-                       
-                            load_session_async(int(year), grand_prix, session_type)
                             try:
                                 #with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
@@ -423,6 +421,8 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
+                                        if drivers:
+                                            load_session_async(int(year), grand_prix, session_type)
                                         
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
