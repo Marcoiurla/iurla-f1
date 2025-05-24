@@ -386,7 +386,7 @@ def run_streamlit_app():
                             
                         if session_type:    
                             try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
+                                #with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
                                     
                                     with col4:
