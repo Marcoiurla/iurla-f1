@@ -10,6 +10,7 @@ from fastf1._api import driver_info
 if 'driver_cache' not in st.session_state:
     st.session_state.driver_cache = {}
 
+fastf1.Cache.enable_cache("cache")
 @st.cache_data(show_spinner=False)
 def get_driver_abbreviations_fast(year, grand_prix, session_type):
     # Accesso abbreviato al cache
@@ -72,6 +73,7 @@ def get_cached_session(year, grand_prix, session_type):
                 return 
         return st.session_state[key]
 
+@st.cache_data
 def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, show_plots, laps):
 
     if not driver1 or not driver2:
