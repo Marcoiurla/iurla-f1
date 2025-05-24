@@ -31,15 +31,17 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
             v['Tla'] for v in drv_info.values()
             if isinstance(v, dict) and 'Tla' in v
         ]
-        # Inserisci nel cache
-        if year not in cache:
-            cache[year] = {}
-        if grand_prix not in cache[year]:
-            cache[year][grand_prix] = {}
+        if drivers:
+            # Inserisci nel cache
+            if year not in cache:
+                cache[year] = {}
+            if grand_prix not in cache[year]:
+                cache[year][grand_prix] = {}
 
-        cache[year][grand_prix][session_type] = sorted(set(drivers))
+            cache[year][grand_prix][session_type] = sorted(set(drivers))
 
-        return cache[year][grand_prix][session_type]
+            return cache[year][grand_prix][session_type]
+
 
     except Exception as e:
         st.error(f"⚠️ {e}")
