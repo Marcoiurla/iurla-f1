@@ -421,8 +421,8 @@ def run_streamlit_app():
                                         st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                         show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                         st.markdown("</div>", unsafe_allow_html=True)
-                                    if drivers:
-                                        load_session_async(int(year), grand_prix, session_type)
+                                        if drivers:
+                                            load_session_async(int(year), grand_prix, session_type)
                                     if driver1 and driver2:
                                         driverss = [driver1, driver2]
                                 #load_session_async(int(year), grand_prix, session_type)
