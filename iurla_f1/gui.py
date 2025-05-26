@@ -466,7 +466,7 @@ def run_streamlit_app():
                                             driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
                                         with col5:
                                             st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                            driver2 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
+                                            driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
 
                                         if session_type == 'RACE' or session_type == 'SPRINT':
                                             with col4:
