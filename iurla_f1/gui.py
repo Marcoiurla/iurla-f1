@@ -498,7 +498,7 @@ def run_streamlit_app():
                                         if driver1 and driver2:
                                             driverss = [driver1, driver2]
                             #except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
+                                #st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
                                 #return
                 
                 elif int(year) == 2023:
