@@ -1970,7 +1970,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                     d1_brake_dist = df1_brake_point['Distance'].iloc[0]
                     d2_brake_dist = df2_brake_point['Distance'].iloc[0]
 
-                    brake_diff = abs(d1_brake_dist - d2_brake_dist)-5
+                    brake_diff = abs(d1_brake_dist - d2_brake_dist)-10
 
                     if brake_diff >= min_diff and brake_diff <= max_diff:
                         if d1_brake_dist > d2_brake_dist:
@@ -2044,7 +2044,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             except IndexError:
                 continue  # uno dei due non è andato full gas in quel tratto
 
-            throttle_diff = abs(d1_throttle - d2_throttle)-15
+            throttle_diff = abs(d1_throttle - d2_throttle)-20
 
             if throttle_diff >= min_diff and throttle_diff <= max_diff:
                 if d1_throttle < d2_throttle:
