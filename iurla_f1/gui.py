@@ -458,50 +458,45 @@ def run_streamlit_app():
 
                         if session_type:    
                             try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
+                                #with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or session_type == 'SPRINT':
+                                    if drivers:
                                         with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
+                                            driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
                                         with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
+                                            driver2 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
+
+                                        if session_type == 'RACE' or session_type == 'SPRINT':
+                                            with col4:
+                                                lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            with col5:
+                                                lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            
+                                            laps = [lap1,lap2]
+                                        else: 
+                                            laps = []
                                         
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-                                    
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
+                                        with col6:
+                                            st.markdown("""
+                                                <style>
+                                                    .big-checkbox label {
+                                                        font-weight: 800;
+                                                        font-size: 25px;
+                                                    }
+                                                    .big-checkbox {
+                                                        margin-top: 25px;
+                                                    }
+                                                </style>
+                                                <div class="big-checkbox">
+                                            """, unsafe_allow_html=True)
+                                            st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
+                                            show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
+                                            st.markdown("</div>", unsafe_allow_html=True)
+                                            load_session_async(int(year), grand_prix, session_type)
+                                        if driver1 and driver2:
+                                            driverss = [driver1, driver2]
                             except:
                                 st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
                                 return
