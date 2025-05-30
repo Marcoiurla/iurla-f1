@@ -1943,7 +1943,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             "- Alla curva {curve}, {driver} ha ritardato il punto di frenata di ben {diff} metri."
         ]
 
-        def compare_brake_points(df1, df2, driver1, driver2, circuit_info, brake_col='Brake', threshold=0.8, window=120, min_diff=15, max_diff=40, min_corner_spacing=100):
+        def compare_brake_points(df1, df2, driver1, driver2, circuit_info, brake_col='Brake', threshold=0.8, window=120, min_diff=3, max_diff=10, min_corner_spacing=100):
             """Confronta i punti di frenata curva per curva tra due piloti."""
             brake_analysis = []
             used_corners = []
@@ -2017,8 +2017,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         ]
 
         comments_throttle = []
-        min_diff = 10  # metri
-        max_diff = 30
+        min_diff = 3  # metri
+        max_diff = 11
         window = 70  # metri dopo la curva
         lookback = 15 
         for _, corner in circuit_info.corners.iterrows():
@@ -2044,7 +2044,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             except IndexError:
                 continue  # uno dei due non è andato full gas in quel tratto
 
-            throttle_diff = abs(d1_throttle - d2_throttle)-20
+            throttle_diff = abs(d1_throttle - d2_throttle)-25
 
             if throttle_diff >= min_diff and throttle_diff <= max_diff:
                 if d1_throttle < d2_throttle:
