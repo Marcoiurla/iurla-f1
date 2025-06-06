@@ -8,3 +8,5 @@ pandas
 timple
 scipy
 altair
+google-cloud-aiplatform
+google-cloud-logging
