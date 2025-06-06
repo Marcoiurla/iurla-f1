@@ -1,7 +1,7 @@
 FROM python:3.13-alpine
 
 EXPOSE 8080
-WORKDIR /gui
+WORKDIR /app
 
 COPY . ./
 RUN pip install -r iurla_f1/requirements.txt
