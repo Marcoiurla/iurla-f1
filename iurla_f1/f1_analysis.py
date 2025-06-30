@@ -1220,7 +1220,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             lc_comp.set_linewidth(4)
 
             ax[-1] = plt.gca().add_collection(lc_comp)
-            #plt.axis('equal')
+            plt.axis('equal')
           
             # Ottieni i limiti attuali
             x_min, x_max = plt.xlim()
