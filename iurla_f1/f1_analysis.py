@@ -28,7 +28,7 @@ import streamlit as st
 import pandas as pd
 
 LIST_LENGTH = {'AUSTRALIA': 5278,'CHINA': 5451,'JAPAN': 5807,'BAHRAIN': 5412,'SAUDI ARABIA': 6174,'MIAMI': 5412,'IMOLA': 4909,'MONACO': 3337,
-               'SPAIN': 4657,'CANADA': 4361,'AUSTRIA': 4318,'GREAT BRITAIN': 5891,'BELGIUM': 7004,'HUNGARY': 4381,'NETHERALANDS': 4259,'MONZA': 5793,
+               'SPAIN': 4657,'CANADA': 4361,'AUSTRIA': 4318,'SILVERSTONE': 5891,'BELGIUM': 7004,'HUNGARY': 4381,'NETHERALANDS': 4259,'MONZA': 5793,
                'AZERBAIJAN': 6003,'SINGAPORE': 4940,'UNITED STATES': 5513,'MEXICO': 4304,'BRAZIL': 4309,'LAS VEGAS': 6201,'QATAR': 5419,'ABU DHABI': 5281}
 
 def lighten_color(hex_color, percentage):
@@ -822,7 +822,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
 
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
-                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'GREAT BRITAIN': 0, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
+                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 0, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
                     'SINGAPORE': -2000, 'UNITED STATES': 0, 'MEXICO': -5000, 'BRAZIL': -5500, 'LAS VEGAS': 4500, 'QATAR': 0, 'ABU DHABI': 0} 
         NSTRAIGHTS = 5 #5
         NCORNERS = 8 #12
