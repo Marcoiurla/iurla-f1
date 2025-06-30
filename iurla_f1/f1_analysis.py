@@ -1233,6 +1233,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             
             plt.xlim(x_min - margin * x_range, x_max + margin * x_range)
             plt.ylim(y_min - margin * y_range, y_max + margin * y_range)
+            plt.margins(x=0.05, y=0.05)
 
             #plt.xlabel('\nLap fastest minisectors comparison', fontsize=25)
             plt.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
