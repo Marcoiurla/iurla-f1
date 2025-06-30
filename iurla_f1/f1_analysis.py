@@ -1227,7 +1227,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             y_min, y_max = plt.ylim()
             
             # Aggiungi margini (zoom out)
-            margin = 0.02  # 5% margine
+            margin = 0.12  # 5% margine
             x_range = x_max - x_min
             y_range = y_max - y_min
             
