@@ -1221,21 +1221,46 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
       
           ax_map.add_collection(lc_comp)
           
-          # Calculate data bounds FIRST
+          # Calculate data bounds
           x_data_min, x_data_max = x.min(), x.max()
           y_data_min, y_data_max = y.min(), y.max()
           
-          # Add margins
-          margin = 0.1  # 10% margin for better fit
+          # Get subplot dimensions
+          bbox = ax_map.get_position()
+          subplot_width = bbox.width
+          subplot_height = bbox.height
+          subplot_aspect = subplot_width / subplot_height
+          
+          # Calculate data aspect ratio
           x_range = x_data_max - x_data_min
           y_range = y_data_max - y_data_min
+          data_aspect = x_range / y_range
           
-          # Set limits BEFORE setting aspect ratio
-          ax_map.set_xlim(x_data_min - margin * x_range, x_data_max + margin * x_range)
-          ax_map.set_ylim(y_data_min - margin * y_range, y_data_max + margin * y_range)
+          # Adjust margins based on aspect ratios
+          margin = 0.05
           
-          # Set aspect ratio to equal AFTER setting limits
-          ax_map.set_aspect('equal', adjustable='box')
+          if data_aspect > subplot_aspect:
+              # Data is wider than subplot - fit to width
+              x_margin = margin * x_range
+              y_margin = margin * y_range
+              # Extend y range to match subplot aspect
+              new_y_range = x_range / subplot_aspect
+              y_center = (y_data_min + y_data_max) / 2
+              y_data_min = y_center - new_y_range / 2
+              y_data_max = y_center + new_y_range / 2
+          else:
+              # Data is taller than subplot - fit to height
+              x_margin = margin * x_range
+              y_margin = margin * y_range
+              # Extend x range to match subplot aspect
+              new_x_range = y_range * subplot_aspect
+              x_center = (x_data_min + x_data_max) / 2
+              x_data_min = x_center - new_x_range / 2
+              x_data_max = x_center + new_x_range / 2
+          
+          # Set limits
+          ax_map.set_xlim(x_data_min - x_margin, x_data_max + x_margin)
+          ax_map.set_ylim(y_data_min - y_margin, y_data_max + y_margin)
       
           # Remove ticks and labels
           ax_map.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
@@ -1271,7 +1296,6 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
               except FileNotFoundError:
                   # If flag image is not found, just skip it
                   pass
-
 
         telemetry = generate_telemetry_for_map_plot_fastest_lap(drivers, laps)
         generate_minisector_plot(ax[5],label_size, telemetry, details=True)
