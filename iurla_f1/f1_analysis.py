@@ -1219,8 +1219,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             lc_comp.set_array(driver)
             lc_comp.set_linewidth(4)
 
-            ax[-1] = plt.gca().add_collection(lc_comp)
-            plt.axis('equal')
+            ax[-1].add_collection(lc_comp)
           
             # Ottieni i limiti attuali
             x_min, x_max = plt.xlim()
@@ -1231,13 +1230,14 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             x_range = x_max - x_min
             y_range = y_max - y_min
             
-            plt.xlim(x_min - margin * x_range, x_max + margin * x_range)
-            plt.ylim(y_min - margin * y_range, y_max + margin * y_range)
-            plt.margins(x=0.05, y=0.05)
+            ax[-1].set_xlim(x_min - margin * x_range, x_max + margin * x_range)
+            ax[-1].set_xlim(y_min - margin * y_range, y_max + margin * y_range)
 
             #plt.xlabel('\nLap fastest minisectors comparison', fontsize=25)
-            plt.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
-            plt.gca().invert_yaxis()
+            ax[-1].tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
+            ax[-1].set_aspect('equal', adjustable='box')  
+            ax[-1].invert_yaxis()
+
             
             if details:
                 # Find the coordinates of the start/finish line
@@ -1252,7 +1252,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                         offset_y, offset_x = rotate(offset_vector, angle=offset_angle)
 
                         corner_number = corner['Number']
-                        plt.text(x_coord+offset_x, y_coord+offset_y, str(corner_number), fontsize=8.5, fontweight='semibold', color='white', ha='center', va='center', bbox=dict(facecolor='black', alpha=0))
+                        ax[-1].text(x_coord+offset_x, y_coord+offset_y, str(corner_number), fontsize=8.5, fontweight='semibold', color='white', ha='center', va='center', bbox=dict(facecolor='black', alpha=0))
                 # Carica l'immagine della bandiera a scacchi
                 flag_image = mpimg.imread('iurla_f1/images/flag.png')
 
