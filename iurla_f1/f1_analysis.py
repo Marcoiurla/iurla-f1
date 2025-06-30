@@ -1252,7 +1252,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                         offset_y, offset_x = rotate(offset_vector, angle=offset_angle)
 
                         corner_number = corner['Number']
-                        ax[-1].text(x_coord+offset_x, y_coord+offset_y, str(corner_number), fontsize=8.5, fontweight='semibold', color='white', ha='center', va='center', bbox=dict(facecolor='black', alpha=0))
+                        ax[-1].text(x_coord+offset_x, y_coord+offset_y, str(corner_number), fontsize=8.5, fontweight='semibold', color='white')
                 # Carica l'immagine della bandiera a scacchi
                 flag_image = mpimg.imread('iurla_f1/images/flag.png')
 
