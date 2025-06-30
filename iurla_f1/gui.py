@@ -252,7 +252,7 @@ def run_streamlit_app():
             """
             - Pick the **YEAR**, **GP**, **SESSION** and your **DRIVERS**
             - Toggle **SHOW EXTRA GRAPHS** to deeper insights beyond telemetry.
-            - Hit **START ANALYSIS** to unlock all the visual analytics.
+            - Hit **🏎️ START ANALYSIS** to unlock all the visual analytics.
             """,
         )
         st.markdown("---")
@@ -494,7 +494,10 @@ def run_streamlit_app():
                                             st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
                                             show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
                                             st.markdown("</div>", unsafe_allow_html=True)
-                                            load_session_async(int(year), grand_prix, session_type)
+                                            with col3:
+                                                with st.spinner("⏳Loading session data..."):
+                                                    load_session_async(int(year), grand_prix, session_type)
+
                                         if driver1 and driver2:
                                             driverss = [driver1, driver2]
                             except:
