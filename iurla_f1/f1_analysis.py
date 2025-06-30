@@ -1220,7 +1220,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             lc_comp.set_linewidth(4)
 
             ax[-1] = plt.gca().add_collection(lc_comp)
-            #plt.axis('equal')
+            plt.axis('equal')
           
             # Ottieni i limiti attuali
             x_min, x_max = plt.xlim()
@@ -1231,8 +1231,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             x_range = x_max - x_min
             y_range = y_max - y_min
             
-            plt.xlim(x_min - margin * x_range, x_max + margin * x_range)
-            plt.ylim(y_min - margin * y_range, y_max + margin * y_range)
+            #plt.xlim(x_min - margin * x_range, x_max + margin * x_range)
+            #plt.ylim(y_min - margin * y_range, y_max + margin * y_range)
 
             #plt.xlabel('\nLap fastest minisectors comparison', fontsize=25)
             plt.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
