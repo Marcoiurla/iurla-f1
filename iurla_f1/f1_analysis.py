@@ -1206,99 +1206,62 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
         circuit_info = session.get_circuit_info()
         #plot the race with all the minisector     
-        def generate_minisector_plot(ax_map, label_size, telemetry, details=True):
-          y = np.array(telemetry['X'].values)
-          x = np.array(telemetry['Y'].values) - LEFT
-      
-          points = np.array([x, y]).T.reshape(-1, 1, 2)
-          segments = np.concatenate([points[:-1], points[1:]], axis=1)
-          driver = telemetry['Fastest_driver_int'].to_numpy().astype(float)
-      
-          # Use the specific axis instead of plt.gca()
-          lc_comp = LineCollection(segments, norm=plt.Normalize(1, cmap.N+1), cmap=cmap)
-          lc_comp.set_array(driver)
-          lc_comp.set_linewidth(4)
-      
-          ax_map.add_collection(lc_comp)
+        def generate_minisector_plot(ax, label_size, telemetry, details=True):
+            y = np.array(telemetry['X'].values)
+            x = np.array(telemetry['Y'].values)-LEFT
+
+            points = np.array([x, y]).T.reshape(-1, 1, 2)
+            segments = np.concatenate([points[:-1], points[1:]], axis=1)
+            driver = telemetry['Fastest_driver_int'].to_numpy().astype(float)
+
+            #need to change color_map_plt for cleaner look
+            lc_comp = LineCollection(segments, norm=plt.Normalize(1, cmap.N+1), cmap=cmap)
+            lc_comp.set_array(driver)
+            lc_comp.set_linewidth(4)
+
+            ax[-1] = plt.gca().add_collection(lc_comp)
+            #plt.axis('equal')
           
-          # Calculate data bounds
-          x_data_min, x_data_max = x.min(), x.max()
-          y_data_min, y_data_max = y.min(), y.max()
-          
-          # Get subplot dimensions
-          bbox = ax_map.get_position()
-          subplot_width = bbox.width
-          subplot_height = bbox.height
-          subplot_aspect = subplot_width / subplot_height
-          
-          # Calculate data aspect ratio
-          x_range = x_data_max - x_data_min
-          y_range = y_data_max - y_data_min
-          data_aspect = x_range / y_range
-          
-          # Adjust margins based on aspect ratios
-          margin = 0.05
-          
-          if data_aspect > subplot_aspect:
-              # Data is wider than subplot - fit to width
-              x_margin = margin * x_range
-              y_margin = margin * y_range
-              # Extend y range to match subplot aspect
-              new_y_range = x_range / subplot_aspect
-              y_center = (y_data_min + y_data_max) / 2
-              y_data_min = y_center - new_y_range / 2
-              y_data_max = y_center + new_y_range / 2
-          else:
-              # Data is taller than subplot - fit to height
-              x_margin = margin * x_range
-              y_margin = margin * y_range
-              # Extend x range to match subplot aspect
-              new_x_range = y_range * subplot_aspect
-              x_center = (x_data_min + x_data_max) / 2
-              x_data_min = x_center - new_x_range / 2
-              x_data_max = x_center + new_x_range / 2
-          
-          # Set limits
-          ax_map.set_xlim(x_data_min - x_margin, x_data_max + x_margin)
-          ax_map.set_ylim(y_data_min - y_margin, y_data_max + y_margin)
-      
-          # Remove ticks and labels
-          ax_map.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
-          ax_map.invert_yaxis()
-          
-          if details:
-              # Find the coordinates of the start/finish line
-              start_finish_line = telemetry.loc[telemetry['Distance'] == 0, ['X', 'Y']].iloc[0]
-              
-              for _, corner in circuit_info.corners.iterrows():
-                  if corner['Letter'] == '':
-                      y_coord = corner['X']
-                      x_coord = corner['Y'] - LEFT
-                      offset_vector = [DIST_CORNERS, 0]
-                      offset_angle = corner['Angle'] / 180 * np.pi
-                      # Rotate the offset vector so that it points sideways from the track.
-                      offset_y, offset_x = rotate(offset_vector, angle=offset_angle)
-      
-                      corner_number = corner['Number']
-                      ax_map.text(x_coord + offset_x, y_coord + offset_y, str(corner_number), 
-                                 fontsize=8.5, fontweight='semibold', color='white', 
-                                 ha='center', va='center', 
-                                 bbox=dict(facecolor='black', alpha=0))
-              
-              # Add checkered flag image
-              try:
-                  flag_image = mpimg.imread('iurla_f1/images/flag.png')
-                  imagebox_flag = OffsetImage(flag_image, zoom=0.02)
-                  ab_flag = AnnotationBbox(imagebox_flag, 
-                                         (start_finish_line['Y'] - LEFT, start_finish_line['X']), 
-                                         frameon=False, zorder=10)
-                  ax_map.add_artist(ab_flag)
-              except FileNotFoundError:
-                  # If flag image is not found, just skip it
-                  pass
+            # Ottieni i limiti attuali
+            x_min, x_max = plt.xlim()
+            y_min, y_max = plt.ylim()
+            
+            # Aggiungi margini (zoom out)
+            margin = 0.05  # 5% margine
+            x_range = x_max - x_min
+            y_range = y_max - y_min
+            
+            plt.xlim(x_min - margin * x_range, x_max + margin * x_range)
+            plt.ylim(y_min - margin * y_range, y_max + margin * y_range)
+
+            #plt.xlabel('\nLap fastest minisectors comparison', fontsize=25)
+            plt.tick_params(labelleft=False, left=False, labelbottom=False, bottom=False)
+            plt.gca().invert_yaxis()
+            
+            if details:
+                # Find the coordinates of the start/finish line
+                start_finish_line = telemetry.loc[telemetry['Distance'] == 0, ['X', 'Y']].iloc[0]
+                for  _, corner in circuit_info.corners.iterrows():
+                    if corner['Letter'] == '':
+                        y_coord = corner['X']
+                        x_coord = corner['Y']-LEFT
+                        offset_vector = [DIST_CORNERS, 0]
+                        offset_angle = corner['Angle'] / 180 * np.pi
+                        # Rotate the offset vector so that it points sideways from the track.
+                        offset_y, offset_x = rotate(offset_vector, angle=offset_angle)
+
+                        corner_number = corner['Number']
+                        plt.text(x_coord+offset_x, y_coord+offset_y, str(corner_number), fontsize=8.5, fontweight='semibold', color='white', ha='center', va='center', bbox=dict(facecolor='black', alpha=0))
+                # Carica l'immagine della bandiera a scacchi
+                flag_image = mpimg.imread('iurla_f1/images/flag.png')
+
+                # Aggiungi l'immagine della bandiera a scacchi alla mappa
+                imagebox_flag = OffsetImage(flag_image, zoom=0.02)  # Regola il valore di zoom per adattare la dimensione dell'immagine
+                ab_flag = AnnotationBbox(imagebox_flag, (start_finish_line['Y']-LEFT, start_finish_line['X']), frameon=False, zorder=10)
+                plt.gca().add_artist(ab_flag)
 
         telemetry = generate_telemetry_for_map_plot_fastest_lap(drivers, laps)
-        generate_minisector_plot(ax[5],label_size, telemetry, details=True)
+        generate_minisector_plot(ax,label_size, telemetry, details=True)
 
         circuit_info = session.get_circuit_info()
         """
