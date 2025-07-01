@@ -6358,13 +6358,12 @@ def plot_weather_lines(session, grand_prix, year, session_type):
         ax.grid(True, axis='y', linewidth=0.6, alpha=0.3)
         ax.legend()
         plt.tight_layout()
-        fig.text(0.04, 0.96, f'{grand_prix} GP ANALYSIS', fontsize=17, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center')
+        fig.text(0.04, 0.96, f'{grand_prix} GP ANALYSIS', fontsize=13, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center')
         fig.text(0.5, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
 
         return fig
 
-    except:
-        return fig
+    except: return None
 
 
 if __name__ == "__main__":
