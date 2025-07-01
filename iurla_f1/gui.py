@@ -479,11 +479,11 @@ def run_streamlit_app():
                         if event.EventFormat == 'conventional':
                             with col3:
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"], index=0, label_visibility="hidden")
                         else:
                             with col3:
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "SPRINT", "SPRINT QUALIFYING", "FP1"], index=0, label_visibility="hidden")
 
                         if session_type:    
                             try:
@@ -547,10 +547,10 @@ def run_streamlit_app():
                         with col3:
                             if event.EventFormat == 'conventional':
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"], index=0, label_visibility="hidden")
                             else:
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "QUALIFYING", "SHOOTOUT", "SPRINT", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["RACE", "SPRINT", "SHOOTOUT", "QUALIFYING", "FP1"], index=0, label_visibility="hidden")
 
                         if session_type:  
                             try:
@@ -617,10 +617,10 @@ def run_streamlit_app():
                         with col3:
                             if event.EventFormat == 'conventional':
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"], index=0, label_visibility="hidden")
                             else:
                                 st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "QUALIFYING", "FP2", "SPRINT", "RACE"], index=0, label_visibility="hidden")
+                                session_type = st.selectbox(".", [""] + ["RACE", "SPRINT", "FP2", "QUALIFYING", "FP1"], index=0, label_visibility="hidden")
 
                         if session_type:    
                             try:
