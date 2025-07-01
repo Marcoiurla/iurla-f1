@@ -130,7 +130,7 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
 
                     fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
                     if fig is not None:
-                        show_fig_with_download('TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
 
             elif "Race".upper() in session_type:
                 fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
@@ -169,6 +169,10 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                     if fig is not None:
                         show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
 
+                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+
             elif session_type == "Sprint".upper():
                 fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
                 if fig is not None:
@@ -197,6 +201,10 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                     fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
                     if fig is not None:
                         show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
+
+                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
 
             elif session_type in ["FP1", "FP2", "FP3"]:
                 fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
@@ -237,7 +245,11 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
 
                     fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
                     if fig is not None:
-                        show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')                
+                        show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')  
+
+                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
 
                 
                 
