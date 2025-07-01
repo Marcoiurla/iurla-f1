@@ -1608,60 +1608,63 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
       
         # Frasi per curve lente
         phrases_similar_low = [
-            "Nelle curve lente, i due piloti mostrano una velocità media molto simile.",
-            "La performance nelle curve a bassa velocità è bilanciata tra i due.",
-            "Non emergono differenze rilevanti nelle curve lente.",
-            "La velocità media nelle curve lente è pressoché identica per entrambi.",
-            "I due piloti si equivalgono nelle curve a bassa velocità.",
-            "La guida nelle sezioni lente è simile tra i due contendenti.",
-            "Nessun vantaggio chiaro nelle curve lente.",
-            "Differenze minime nella velocità media delle curve lente.",
-            "Entrambi mostrano una prestazione comparabile nelle curve lente.",
-            "Situazione molto equilibrata nelle curve lente.",
-            "", "", "", "", "", "", ""
+    "In the slow corners, both drivers show a very similar average speed.",
+    "Performance in low-speed corners is balanced between the two.",
+    "No significant differences emerge in the slow corners.",
+    "The average speed in slow corners is almost identical for both.",
+    "The two drivers are evenly matched in low-speed corners.",
+    "Driving through the slower sections is similar between the two competitors.",
+    "No clear advantage in slow corners.",
+    "Minimal differences in average speed through the slow corners.",
+    "Both show comparable performance in the slower sections.",
+    "A very balanced situation in the slow corners.",
+    "", "", "", "", "", "", "", "",""
+]
 
-        ]
 
         phrases_better_low = [
-            "{} ha mostrato una velocità media superiore nelle curve lente, segno di maggior grip meccanico in percorrenza.",
-            "Nelle curve a bassa velocità, {} risulta leggermente più efficace.",
-            "{} sembra affrontare meglio le curve lente rispetto al rivale.",
-            "{} mostra maggiore controllo e velocità nelle curve a bassa andatura.",
-            "Nelle curve lente, emerge una leggera superiorità da parte di {}.",
-            "Nelle sezioni più lente del tracciato, {} è stato mediamente più rapido.",
-            "{} ha interpretato meglio le curve lente in termini di velocità media.",
-            "{} mostra maggiore confidenza nelle curve lente.",
-            "La velocità media nelle curve lente premia leggermente {}.",
-            "{} gestisce meglio le curve a bassa velocità."
-        ]
+    "{} showed a higher average speed in the slow corners, indicating better mechanical grip through the turns.",
+    "In low-speed corners, {} was slightly more effective.",
+    "{} seems to handle the slow corners better than their rival.",
+    "{} shows better control and speed in the slower sections.",
+    "A slight edge for {} emerges in the slow corners.",
+    "In the slower parts of the track, {} was generally quicker.",
+    "{} interpreted the slow corners better in terms of average speed.",
+    "{} appears more confident through the slow corners.",
+    "The average speed in the slow corners slightly favors {}.",
+    "{} manages the low-speed corners more effectively."
+]
+
 
         # Frasi per curve veloci
         phrases_similar_high = [
-            "Nelle curve veloci, i due piloti mostrano una velocità media molto simile.",
-            "La prestazione nelle curve ad alta velocità è quasi identica.",
-            "Non si evidenziano grandi differenze nelle curve veloci.",
-            "Velocità media quasi uguale nelle sezioni veloci.",
-            "I due piloti si equivalgono nelle curve ad alta velocità.",
-            "Equilibrio totale nelle curve veloci.",
-            "I dati mostrano parità nelle curve rapide.",
-            "La velocità in percorrenza delle curve veloci è simile per entrambi.",
-            "Nessuno dei due prevale nelle curve ad alta velocità.",
-            "Le curve veloci non fanno emergere differenze marcate.",
-            "", "", "", "", "", "", ""
-        ]
+    "In the high-speed corners, both drivers show a very similar average speed.",
+    "Performance in high-speed corners is nearly identical.",
+    "No major differences are noticeable in the fast corners.",
+    "Average speed is almost the same through the high-speed sections.",
+    "The two drivers are evenly matched in high-speed corners.",
+    "Complete balance in the high-speed sections.",
+    "Data shows parity in the fast corners.",
+    "Cornering speed in fast corners is similar for both.",
+    "Neither driver has a clear edge in high-speed corners.",
+    "High-speed corners do not reveal any notable differences.",
+    "", "", "", "", "", "", "", "", ""
+]
+
 
         phrases_better_high = [
-            "{} ha mostrato una velocità media più alta nelle curve veloci, segno di maggiore stabilità e fiducia.",
-            "Nelle curve rapide, {} ha avuto un vantaggio di velocità media.",
-            "{} affronta meglio le curve ad alta velocità, dimostrando di generare più carico.",
-            "{} si dimostra più efficace nelle sezioni veloci del tracciato.",
-            "Dalle curve veloci emerge un vantaggio per {}.",
-            "{} è stato più incisivo nelle curve ad alta velocità.",
-            "{} mostra più confidenza nelle curve veloci.",
-            "{} riesce a tenere più velocità nelle curve rapide rispetto all’avversario.",
-            "Prestazione superiore per {} nelle curve ad alta velocità.",
-            "Nelle curve veloci, la media di velocità favorisce {}."
-        ]
+    "{} showed a higher average speed in the fast corners, indicating greater stability and confidence.",
+    "In the fast corners, {} had an advantage in average speed.",
+    "{} handles high-speed corners better, generating more downforce.",
+    "{} proves more effective in the faster sections of the circuit.",
+    "An advantage for {} emerges from the fast corners.",
+    "{} was more incisive in high-speed corners.",
+    "{} shows more confidence in fast corners.",
+    "{} carries more speed through the high-speed sections than the rival.",
+    "Superior performance by {} in high-speed corners.",
+    "In fast corners, the average speed favors {}."
+]
+
 
         '''mean_high = [tel.loc[(tel['Speed'] > 200) & (tel['Speed'] < 285), 'Speed'].mean() for tel in list_telemetry]
         mean_low = [tel.loc[(tel['Speed'] > 30) & (tel['Speed'] < 170), 'Speed'].mean() for tel in list_telemetry]
@@ -1724,13 +1727,14 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         threshold = 2.0  # differenza trascurabile in km/h
 
         phrases_straight = [
-            "{} ha tenuto velocità maggiori nei rettilinei.",
-            "Nei tratti dritti, {} è stato più rapido.",
-            "{} mostra un vantaggio in termini di top speed.",
-            "{} mostra un vantaggio in termini di top speed.",
-            "Velocità media migliore nei rettilinei per {}.",
-            "{} ha avuto la meglio nei tratti più veloci del tracciato."
-        ]
+    "{} reached higher speeds on the straights.",
+    "In the straight sections, {} was quicker.",
+    "{} shows an advantage in terms of top speed.",
+    "{} shows an advantage in terms of top speed.",
+    "Better average speed on the straights for {}.",
+    "{} came out on top in the fastest sections of the track."
+]
+
 
         def analyze_straight(speeds):
             speeds = np.array(speeds)
@@ -1764,33 +1768,34 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
         phrases_similar_traction = [
-            "I due piloti hanno una trazione media molto simile nelle curve lente. Nessuna conclusione chiara.",
-            "Non emergono differenze significative in termini di trazione nelle curve a bassa velocità.",
-            "La performance in uscita dalle curve lente è pressoché identica per entrambi.",
-            "Entrambi i piloti mostrano un livello simile di trazione nelle sezioni lente.",
-            "La trazione media nelle curve lente è bilanciata tra i due piloti.",
-            "I dati indicano una parità in termini di efficienza in uscita di curva.",
-            "Non si osservano vantaggi chiari in trazione nelle curve più lente.",
-            "La differenza in trazione nelle curve lente è trascurabile.",
-            "Nessuno dei due piloti sembra prevalere in modo netto in trazione nelle curve lente.",
-            "La trazione in uscita dalle curve lente è praticamente equivalente per entrambi.",
-            "", "", "", "", "", "", "", "", "", ""
+    "Both drivers have a very similar average traction in slow corners. No clear conclusions.",
+    "No significant differences emerge in terms of traction in the low-speed corners.",
+    "Performance when exiting slow corners is almost identical for both.",
+    "Both drivers show a similar level of traction in the slower sections.",
+    "Average traction in slow corners is balanced between the two drivers.",
+    "Data indicates parity in corner exit efficiency.",
+    "No clear traction advantages in the slowest corners.",
+    "The difference in traction in slow corners is negligible.",
+    "Neither driver appears to clearly prevail in traction through slow corners.",
+    "Traction on exit from slow corners is practically the same for both.",
+    "", "", "", "", "", "", "", "", "", "", ""
+]
 
-        ]
 
         # Frasi per chi ha trazione migliore
         phrases_better_traction = [
-            "{} ha mostrato una trazione media migliore nelle curve lente, segno di maggiore efficacia in uscita di curva.",
-            "Con una trazione media più alta, {} sembra riuscire a scaricare meglio la potenza nelle curve lente.",
-            "{} è risultato più efficace in fase di trazione nelle curve a bassa velocità.",
-            "{} dimostra una trazione superiore, con una maggiore velocità media per metro nelle curve lente.",
-            "Il dato medio suggerisce che {} abbia una gestione più efficace dell’aderenza in uscita dalle curve lente.",
-            "{} sembra riuscire a sfruttare meglio il grip in trazione nelle sezioni lente.",
-            "La performance di {} in trazione nelle curve lente è leggermente superiore.",
-            "{} mostra maggiore capacità di trazione nelle curve a bassa velocità.",
-            "{} riesce ad accelerare meglio dalle curve lente rispetto al rivale.",
-            "Dalle curve lente, {} esce con una trazione media più incisiva."
-        ]
+    "{} showed better average traction in the slow corners, indicating greater effectiveness on corner exit.",
+    "With higher average traction, {} appears to deploy power better in slow corners.",
+    "{} was more effective in the traction phase of low-speed corners.",
+    "{} demonstrates superior traction, maintaining higher average speed per meter in slow corners.",
+    "The average data suggests {} has more effective grip management when exiting slow corners.",
+    "{} seems to exploit grip better during traction in the slower sections.",
+    "{}'s traction performance in slow corners is slightly superior.",
+    "{} shows greater traction capability in low-speed corners.",
+    "{} accelerates better out of slow corners compared to the rival.",
+    "In the slow corners, {} exits with more incisive average traction."
+]
+
         traction_comparison = []
         threshold = 0.1  # soglia minima per una differenza significativa
 
@@ -1874,31 +1879,33 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
         phrases_similar = [
-            "I due piloti mostrano uno stile di frenata molto simile sul giro completo.",
-            "Non si osservano differenze significative nei tempi di frenata intensa tra i due piloti.",
-            "Entrambi i piloti hanno un approccio quasi identico nelle fasi di staccata.",
-            "I dati mostrano una parità nei momenti di full braking lungo il giro.",
-            "Non emerge un vantaggio chiaro in frenata per nessuno dei due piloti.",
-            "Il comportamento in staccata risulta bilanciato tra i due concorrenti.",
-            "Le frenate intense sono state affrontate in modo pressoché identico da entrambi.",
-            "La durata delle frenate forti è molto simile tra i due piloti.",
-            "Non si rilevano differenze rilevanti nello stile di frenata.",
-            "Entrambi mostrano una gestione simile nelle staccate decise.",
-            "", "", "", "", "", "", "", "", "", ""
-        ]
+    "Both drivers show a very similar braking style over the full lap.",
+    "No significant differences are seen in hard braking times between the two drivers.",
+    "Both drivers have an almost identical approach to braking zones.",
+    "Data shows parity in full braking phases around the lap.",
+    "No clear advantage emerges in braking for either driver.",
+    "Braking behavior is balanced between the two competitors.",
+    "Heavy braking was managed in almost the same way by both.",
+    "The duration of heavy braking is very similar between the two.",
+    "No notable differences are observed in braking style.",
+    "Both show similar management during strong braking phases.",
+    "", "", "", "", "", "", "", "", "", ""
+]
+
 
         # Caso in cui un pilota frena più
         phrases_more_braking = [
-            "{} ha trascorso meno tempo in full braking, segno di uno stile di guida più aggressivo in frenata.",
-            "{} risulta più incisivo nelle staccate, con una durata minore in frenata.",
-            "Il comportamento di {} suggerisce una tendenza a frenate più efficienti, con una decelerazione più rapida.",
-            "{} potrebbe avere un assetto più frenante, dato il tempo minore in full braking.",
-            "{} mostra una miglior efficienza nelle zone di frenata intensa.",
-            "Dai dati emerge che {} frena con meno insistenza lungo il giro, sinonimo di una frenata molto efficiente.",
-            "{} adotta un approccio più marcato nelle fasi di decelerazione, con un input di frenata deciso, ma meno prolungato.",
-            "Le frenate di {} sono meno estese rispetto all’altro pilota.",
-            "I dati suggeriscono che {} non abbia necessità di una frenata profonda."
-        ]
+    "{} spent less time in full braking, indicating a more aggressive braking style.",
+    "{} was more incisive in the braking zones, with shorter braking durations.",
+    "{}'s behavior suggests more efficient braking, with quicker deceleration.",
+    "{} might be running a more brake-efficient setup, given the shorter full braking time.",
+    "{} shows better efficiency in intense braking zones.",
+    "Data reveals that {} brakes less aggressively during the lap, suggesting high braking efficiency.",
+    "{} adopts a firmer approach in deceleration, with a sharp but shorter braking input.",
+    "{}'s braking phases are shorter compared to the other driver.",
+    "The data suggests {} doesn’t need deep braking."
+]
+
 
         full_brake_times = {}
         #print("\n🧪 Analisi full braking time (>90%) su tutto il giro")
@@ -1933,17 +1940,18 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
         phrases_brake_later = [
-            "- Alla curva {curve}, {driver} ha ritardato la frenata di circa {diff} metri.",
-            "- In ingresso curva {curve}, {driver} ha frenato circa {diff} metri più tardi.",
-            "- Curva {curve}: {driver} ha posticipato la frenata di {diff} metri.",
-            "- {driver} ha tirato la staccata alla curva {curve}, frenando {diff} metri dopo.",
-            "- Alla curva {curve}, la frenata di {driver} è arrivata circa {diff} metri più in là.",
-            "- {driver} ha frenato con {diff} metri di ritardo alla curva {curve}.",
-            "- Staccata più profonda per {driver} alla curva {curve}, con {diff} metri di differenza.",
-            "- Alla curva {curve}, {driver} ha tenuto aperto il gas fino a {diff} metri più avanti.",
-            "- {driver} ha dimostrato più coraggio in curva {curve}, frenando {diff} metri dopo.",
-            "- Alla curva {curve}, {driver} ha ritardato il punto di frenata di ben {diff} metri."
-        ]
+    "- At corner {curve}, {driver} braked around {diff} meters later.",
+    "- Into corner {curve}, {driver} hit the brakes approximately {diff} meters later.",
+    "- Corner {curve}: {driver} delayed braking by {diff} meters.",
+    "- {driver} went deeper into braking at corner {curve}, stopping {diff} meters later.",
+    "- At corner {curve}, {driver}'s braking point was about {diff} meters further on.",
+    "- {driver} braked {diff} meters later at corner {curve}.",
+    "- Deeper braking by {driver} at corner {curve}, with a {diff}-meter difference.",
+    "- At corner {curve}, {driver} kept the throttle open for {diff} meters longer.",
+    "- {driver} showed more bravery at corner {curve}, braking {diff} meters later.",
+    "- At corner {curve}, {driver} delayed the braking point by a full {diff} meters."
+]
+
 
         def compare_brake_points(df1, df2, driver1, driver2, circuit_info, brake_col='Brake', threshold=0.8, window=120, min_diff=3, max_diff=10, min_corner_spacing=100):
             """Confronta i punti di frenata curva per curva tra due piloti."""
@@ -2006,17 +2014,18 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
         phrases_throttle_earlier = [
-            "- Alla curva {curve}, {driver} è andato full gas circa {diff} metri prima.",
-            "- In uscita dalla curva {curve}, {driver} ha raggiunto il 100% di gas {diff} metri prima.",
-            "- {driver} ha anticipato il full throttle alla curva {curve} di circa {diff} metri.",
-            "- Alla curva {curve}, {driver} ha messo giù tutto il gas {diff} metri prima.",
-            "- {driver} ha aperto completamente il gas {diff} metri prima dopo la curva {curve}.",
-            "- Curva {curve}: accelerazione completa anticipata da {driver} di {diff} metri.",
-            "- {driver} ha sfruttato meglio la trazione in curva {curve}, dando full gas prima di {diff} metri.",
-            "- Alla curva {curve}, {driver} ha raggiunto il 100% di acceleratore prima dell'avversario di {diff} metri.",
-            "- {driver} ha trovato grip prima dopo la curva {curve}, andando a full throttle {diff} metri prima.",
-            "- Alla curva {curve}, {driver} ha potuto spingere al massimo {diff} metri prima."
-        ]
+    "- At corner {curve}, {driver} went full throttle about {diff} meters earlier.",
+    "- Exiting corner {curve}, {driver} reached 100% throttle {diff} meters sooner.",
+    "- {driver} hit full throttle at corner {curve} about {diff} meters earlier.",
+    "- At corner {curve}, {driver} floored the throttle {diff} meters earlier.",
+    "- {driver} opened the throttle completely {diff} meters earlier after corner {curve}.",
+    "- Corner {curve}: full acceleration triggered earlier by {driver} by {diff} meters.",
+    "- {driver} used traction better in corner {curve}, going full gas {diff} meters earlier.",
+    "- At corner {curve}, {driver} reached 100% throttle {diff} meters before the opponent.",
+    "- {driver} found grip earlier after corner {curve}, going full throttle {diff} meters sooner.",
+    "- At corner {curve}, {driver} was able to push fully {diff} meters earlier."
+]
+
 
         comments_throttle = []
         min_diff = 3  # metri
@@ -2070,17 +2079,17 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
         phrases_corner_speed = [
-            "- Alla curva {curve}, {driver} ha affrontato la curva con {diff} km/h in più.",
-            "- Curva {curve}: {driver} ha mantenuto {diff} km/h di vantaggio in percorrenza.",
-            "- {driver} ha avuto {diff} km/h in più in percorrenza nella curva {curve}.",
-            "- Alla curva {curve}, {driver} è passato {diff} km/h più veloce rispetto all'avversario.",
-            "- Nella curva {curve}, {driver} ha mostrato più velocità: {diff} km/h di differenza.",
-            "- {driver} ha percorso la curva {curve} con {diff} km/h in più di velocità media.",
-            "- Curva {curve}: {driver} ha evidenziato un vantaggio di {diff} km/h nella percorrenza.",
-            "- Alla curva {curve}, {driver} ha guadagnato {diff} km/h rispetto al rivale.",
-            "- {driver} è stato più efficace nella curva {curve}, con {diff} km/h in più.",
-            "- Nella percorrenza della curva {curve}, {driver} ha registrato {diff} km/h di delta positivo."
-        ]
+    "- At corner {curve}, {driver} carried {diff} km/h more speed through the corner.",
+    "- Corner {curve}: {driver} maintained a {diff} km/h speed advantage through the turn.",
+    "- {driver} had {diff} km/h more in cornering speed at corner {curve}.",
+    "- At corner {curve}, {driver} was {diff} km/h faster through the turn compared to the opponent.",
+    "- In corner {curve}, {driver} showed more speed: a {diff} km/h difference.",
+    "- {driver} took corner {curve} with an average of {diff} km/h more.",
+    "- Corner {curve}: {driver} showed a {diff} km/h advantage in cornering speed.",
+    "- At corner {curve}, {driver} gained {diff} km/h over the rival.",
+    "- {driver} was more effective through corner {curve}, with {diff} km/h more.",
+    "- While cornering at {curve}, {driver} recorded a positive delta of {diff} km/h."
+]
 
 
         ranges = corners
