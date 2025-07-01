@@ -128,6 +128,10 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                     if fig is not None:
                         show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')
 
+                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+
             elif "Race".upper() in session_type:
                 fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
                 if fig is not None:
