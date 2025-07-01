@@ -4,6 +4,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter, MaxNLocator, MultipleLocator
+import matplotlib.ticker as ticker
 from matplotlib.colors import ListedColormap
 import matplotlib.patheffects as PathEffects
 from matplotlib.lines import Line2D
@@ -14,6 +15,7 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from scipy.spatial import ConvexHull
 from scipy.signal import savgol_filter
 from timple.timedelta import strftimedelta
+from datetime import timedelta
 import statistics
 import random
 import altair as alt
@@ -5996,6 +5998,374 @@ def plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, yea
     
     except: 
         return None
+
+def plot_weather_lines(session, grand_prix, year, session_type):
+    try:
+        fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
+
+        if year == 2025:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
+
+            dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
+                                'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
+                                'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
+                                'GAS': 'Alpine', 'COL': 'Alpine', 'DOO': 'Alpine', 'HIR': 'Alpine',
+                                'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
+                                'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
+                                'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+            data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
+                                        'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
+                                        'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
+                                        'COL': ('-', '#fca4cc'),   'GAS': ('-', '#fca4cc'),   'DOO': ('--', '#fca4cc'), 'HIR': ('-', '#FE86BC'),
+                                        'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
+                                        'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
+                                        'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+        if year == 2024:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'RUS': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'PIA': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'LAW': 'RB', 'TSU': 'RB', 'RIC': 'RB',
+                                'GAS': 'Alpine', 'OCO': 'Alpine', 'DOO': 'Alpine',
+                                'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
+                                'ALB': 'Williams', 'SAR': 'Williams', 'COL': 'Williams',
+                                'MAG': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HUL': 'Haas F1 Team',
+                                'BOT': 'Kick Sauber', 'ZHO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'LAW': ('-', '#2b4562'),   'RIC': ('--', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'GAS': ('-', '#fca4cc'),   'DOO': ('--', '#fca4cc'),
+                                        'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
+                                        'ALB': ('-', '#00c5dd'),   'SAR': ('-', '#00c5dd'),   'COL': ('--', '#00c5dd'),
+                                        'MAG': ('-', '#ffffff'),   'HUL': ('-', '#ffffff'),   'BEA': ('--', '#ffffff'),
+                                        'BOT': ('-', '#00E701'),   'ZHO': ('-', '#00E701')}  
+        if year == 2023:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'RUS': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'PIA': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'LAW': 'RB', 'TSU': 'RB', 'RIC': 'RB', 'DEV': 'RB',
+                                'GAS': 'Alpine', 'OCO': 'Alpine', 'DOO': 'Alpine',
+                                'ALO': 'Aston Martin', 'STR': 'Aston Martin',
+                                'ALB': 'Williams', 'SAR': 'Williams',
+                                'MAG': 'Haas F1 Team', 'HUL': 'Haas F1 Team',
+                                'BOT': 'Kick Sauber', 'ZHO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'RIC': ('-', '#2b4562'),   'DEV': ('--', '#2b4562'), 'LAW': ('--', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'GAS': ('-', '#fca4cc'),  
+                                        'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   
+                                        'ALB': ('-', '#00c5dd'),   'SAR': ('-', '#00c5dd'),  
+                                        'MAG': ('-', '#ffffff'),   'HUL': ('-', '#ffffff'),  
+                                        'BOT': ('-', '#5c0a0a'),   'ZHO': ('-', '#5c0a0a')}  
+        if year == 2022:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'RUS': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'RIC': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'GAS': 'RB', 'TSU': 'RB', 
+                                'ALO': 'Alpine', 'OCO': 'Alpine', 
+                                'VET': 'Aston Martin', 'STR': 'Aston Martin', 'HUL': 'Aston Martin',
+                                'ALB': 'Williams', 'LAT': 'Williams', 'DEV': 'Williams',
+                                'MAG': 'Haas F1 Team', 'MSC': 'Haas F1 Team',
+                                'BOT': 'Kick Sauber', 'ZHO': 'Kick Sauber'} 
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'RIC': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'GAS': ('-', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'ALO': ('-', '#fca4cc'),  
+                                        'VET': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'HUL': ('-', '#006f62'),
+                                        'ALB': ('-', '#00c5dd'),   'LAT': ('-', '#00c5dd'),   'DEV': ('-', '#00c5dd'),
+                                        'MAG': ('-', '#ffffff'),   'MSC': ('-', '#ffffff'),  
+                                        'BOT': ('-', '#5c0a0a'),   'ZHO': ('-', '#5c0a0a')}  
+        if year == 2021:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#FE86BC', 'ALP': '#FE86BC', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#006F62', 'AST': '#006F62',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'RIC': 'McLaren',
+                                'LEC': 'Ferrari', 'SAI': 'Ferrari', 
+                                'GAS': 'RB', 'TSU': 'RB', 
+                                'ALO': 'Alpine', 'OCO': 'Alpine', 
+                                'VET': 'Aston Martin', 'STR': 'Aston Martin',
+                                'RUS': 'Williams', 'LAT': 'Williams',
+                                'MAZ': 'Haas F1 Team', 'MSC': 'Haas F1 Team',
+                                'RAI': 'Kick Sauber', 'GIO': 'Kick Sauber', 'KUB': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'RIC': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'SAI': ('-', '#dc0000'),   
+                                        'TSU': ('-', '#2b4562'),   'GAS': ('-', '#2b4562'),
+                                        'OCO': ('-', '#fca4cc'),   'ALO': ('-', '#fca4cc'),  
+                                        'VET': ('-', '#006f62'),   'STR': ('-', '#006f62'),   
+                                        'RUS': ('-', '#00c5dd'),   'LAT': ('-', '#00c5dd'),   
+                                        'MSC': ('-', '#ffffff'),   'MAZ': ('-', '#ffffff'),  
+                                        'RAI': ('-', '#5c0a0a'),   'GIO': ('-', '#5c0a0a'),   'KUB': ('-', '#5c0a0a')}  
+        if year == 2020:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#fde910', 'ALP': '#fde910', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#fca4cc', 'AST': '#fca4cc',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'ALB': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'SAI': 'McLaren',
+                                'LEC': 'Ferrari', 'VET': 'Ferrari', 
+                                'GAS': 'RB', 'KVY': 'RB', 
+                                'RIC': 'Alpine', 'OCO': 'Alpine', 
+                                'PER': 'Aston Martin', 'STR': 'Aston Martin', 'HUL': 'Aston Martin',
+                                'RUS': 'Williams', 'LAT': 'Williams', 'AIT': 'Williams',
+                                'MAG': 'Haas F1 Team', 'GRO': 'Haas F1 Team', 'FIT': 'Haas F1 Team',
+                                'RAI': 'Kick Sauber', 'GIO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'ALB': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'SAI': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'VET': ('-', '#dc0000'),   
+                                        'GAS': ('-', '#2b4562'),   'KVY': ('-', '#2b4562'),
+                                        'OCO': ('-', '#fde910'),   'RIC': ('-', '#fde910'),  
+                                        'PER': ('-', '#fca4cc'),   'STR': ('-', '#fca4cc'),   'HUL': ('-', '#fca4cc'),
+                                        'RUS': ('-', '#00c5dd'),   'LAT': ('-', '#00c5dd'),   'AIT': ('-', '#00c5dd'),
+                                        'MAG': ('-', '#ffffff'),   'GRO': ('-', '#ffffff'),   'FIT': ('-', '#ffffff'),
+                                        'RAI': ('-', '#5c0a0a'),   'GIO': ('-', '#5c0a0a')}    
+        if year == 2019:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#fde910', 'ALP': '#fde910', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#fca4cc', 'AST': '#fca4cc',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'ALB': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'NOR': 'McLaren', 'SAI': 'McLaren',
+                                'LEC': 'Ferrari', 'VET': 'Ferrari', 
+                                'GAS': 'RB', 'KVY': 'RB', 
+                                'RIC': 'Alpine', 'HUL': 'Alpine', 
+                                'PER': 'Aston Martin', 'STR': 'Aston Martin',
+                                'RUS': 'Williams', 'KUB': 'Williams',
+                                'MAG': 'Haas F1 Team', 'GRO': 'Haas F1 Team',
+                                'RAI': 'Kick Sauber', 'GIO': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'ALB': ('-', '#0000FF'),  
+                                        'NOR': ('-', '#ff8700'),   'SAI': ('-', '#ff8700'),  
+                                        'LEC': ('-', '#dc0000'),   'VET': ('-', '#dc0000'),   
+                                        'GAS': ('-', '#2b4562'),   'KVY': ('-', '#2b4562'),
+                                        'HUL': ('-', '#fde910'),   'RIC': ('-', '#fde910'),  
+                                        'PER': ('-', '#fca4cc'),   'STR': ('-', '#fca4cc'),   
+                                        'RUS': ('-', '#00c5dd'),   'KUB': ('-', '#00c5dd'),  
+                                        'MAG': ('-', '#ffffff'),   'GRO': ('-', '#ffffff'),  
+                                        'RAI': ('-', '#5c0a0a'),   'GIO': ('-', '#5c0a0a')}
+        if year == 2018:
+            data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
+                        'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
+                        'RB': '#2b4562', 'RB': '#2b4562',              'Alpine': '#fde910', 'ALP': '#fde910', 'Racing Bulls': '#2b4562',
+                        'Williams': '#00A0DD', 'WIL': '#00A0DD',        'Aston Martin': '#fca4cc', 'AST': '#fca4cc',
+                        'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#5c0a0a', 'SAU': '#5c0a0a'}
+
+            dict_driver_team = {'HAM': 'Mercedes', 'BOT': 'Mercedes',
+                                'VER': 'Red Bull Racing', 'RIC': 'Red Bull Racing', 'MAX': 'Red Bull Racing',
+                                'ALO': 'McLaren', 'VAN': 'McLaren',
+                                'RAI': 'Ferrari', 'VET': 'Ferrari', 
+                                'GAS': 'RB', 'HAR': 'RB', 
+                                'SAI': 'Alpine', 'HUL': 'Alpine', 
+                                'PER': 'Aston Martin', 'OCO': 'Aston Martin',
+                                'STR': 'Williams', 'SIR': 'Williams',
+                                'MAG': 'Haas F1 Team', 'GRO': 'Haas F1 Team',
+                                'LEC': 'Kick Sauber', 'ERI': 'Kick Sauber'}
+            data_pilot_color = {'HAM': ('-', '#00d2be'),   'BOT': ('-', '#00d2be'),
+                                        'VER': ('-', '#0000FF'),   'RIC': ('-', '#0000FF'),  
+                                        'ALO': ('-', '#ff8700'),   'VAN': ('-', '#ff8700'),  
+                                        'RAI': ('-', '#dc0000'),   'VET': ('-', '#dc0000'),   
+                                        'GAS': ('-', '#2b4562'),   'HAR': ('-', '#2b4562'),
+                                        'HUL': ('-', '#fde910'),   'SAI': ('-', '#fde910'),  
+                                        'PER': ('-', '#fca4cc'),   'OCO': ('-', '#fca4cc'),   
+                                        'STR': ('-', '#00c5dd'),   'SIR': ('-', '#00c5dd'),  
+                                        'MAG': ('-', '#ffffff'),   'GRO': ('-', '#ffffff'),  
+                                        'LEC': ('-', '#5c0a0a'),   'ERI': ('-', '#5c0a0a')}
+
+        weather = session.weather_data.copy()
+        fig, ax = plt.subplots(figsize=(10, 5))
+
+        if 'RACE' in session_type.upper():
+            laps = session.laps
+            drivers = laps['Driver'].unique()
+
+            ref_driver = drivers[0]
+            ref_laps = laps.pick_driver(ref_driver)
+
+            weather_per_lap = []
+            for i in range(len(ref_laps)):
+                lap_start = ref_laps.iloc[i]['LapStartTime']
+                weather_slice = weather[(weather['Time'] >= lap_start) & (weather['Time'] < lap_start + ref_laps.iloc[i]['LapTime'])]
+                if not weather_slice.empty:
+                    avg_air = weather_slice['AirTemp'].mean()
+                    avg_track = weather_slice['TrackTemp'].mean()
+                    weather_per_lap.append((i+1, avg_air, avg_track))
+
+            laps_num, air_temp, track_temp = zip(*weather_per_lap)
+
+            ax.plot(laps_num, air_temp, label='AIR TEMPERATURE (°C)', color='tab:blue', linewidth=2)
+            ax.plot(laps_num, track_temp, label='TRACK TEMPERATURE (°C)', color='tab:green', linewidth=2)
+
+            for i in range(0, len(ref_laps), 5):
+                sub_start = ref_laps.iloc[i]['LapStartTime']
+                sub_end = sub_start + ref_laps.iloc[i]['LapTime']
+                
+                sub_laps_all = laps[(laps['LapStartTime'] >= sub_start) & (laps['LapStartTime'] < sub_end)]
+                if not sub_laps_all.empty:
+                    fastest = sub_laps_all.loc[sub_laps_all['LapTime'].idxmin()]
+                    label_lap = i + 1
+                    temp = weather_per_lap[i][2]  # track temp del riferimento
+                    ax.annotate(f"{fastest['Driver']}", 
+                                xy=(label_lap, temp), 
+                                xytext=(0, -15), 
+                                textcoords='offset points',
+                                fontsize=11, ha='center', va='center',
+                                fontweight='semibold', 
+                                color=data_pilot_color[fastest['Driver']][1])
+
+
+            # Annotazioni ARIA
+            max_air = max(air_temp)
+            min_air = min(air_temp)
+            max_air_lap = laps_num[air_temp.index(max_air)]
+            min_air_lap = laps_num[air_temp.index(min_air)]
+
+            ax.annotate(f"{max_air:.1f}°C", xy=(max_air_lap, max_air), xytext=(0, 10), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+            ax.annotate(f"{min_air:.1f}°C", xy=(min_air_lap, min_air), xytext=(0, -15), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+
+            # Annotazioni PISTA
+            max_track = max(track_temp)
+            min_track = min(track_temp)
+            max_track_lap = laps_num[track_temp.index(max_track)]
+            min_track_lap = laps_num[track_temp.index(min_track)]
+
+            ax.annotate(f"{max_track:.1f}°C", xy=(max_track_lap, max_track), xytext=(0, 10),  textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+            ax.annotate(f"{min_track:.1f}°C", xy=(min_track_lap, min_track), xytext=(0, -15), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+
+            ax.set_xlabel("LAPS", fontname='Verdana Pro', fontweight='semibold')
+            ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
+
+            min_air = min(air_temp)
+            max_track = max(track_temp)
+            ax.set_ylim(bottom=min_air - 5, top=max_track+2)
+            ax.yaxis.set_major_locator(ticker.MultipleLocator(5))
+
+        else:
+            weather = weather.set_index('Time')
+            time_interval = timedelta(minutes=5)
+            weather = weather.resample(time_interval).mean().dropna().reset_index()
+
+            time_in_minutes = (weather['Time'] - weather['Time'].iloc[0]).dt.total_seconds() / 60
+            mask_60min = time_in_minutes <= 60
+            time_in_minutes = time_in_minutes[mask_60min]
+            air = weather['AirTemp'][mask_60min]
+            track = weather['TrackTemp'][mask_60min]
+
+            ax.plot(time_in_minutes, air, label='AIR TEMPERATURE (°C)', color='tab:blue', linewidth=2.2)
+            ax.plot(time_in_minutes, track, label='TRACK TEMPERATURE (°C)', color='tab:green', linewidth=2.2)
+
+            # Calcola il pilota più veloce ogni 5 minuti
+            time_windows = weather['Time']
+            for t_start in time_windows:
+                t_end = t_start + time_interval
+
+                laps_in_range = session.laps[(session.laps['LapStartTime'] >= t_start) &
+                                            (session.laps['LapStartTime'] < t_end)]
+                
+                valid_laps = laps_in_range[laps_in_range['LapTime'].notna()]
+                if not valid_laps.empty:
+                    fastest_lap = valid_laps.loc[valid_laps['LapTime'].idxmin()]
+                    fastest_driver = fastest_lap['Driver']
+
+                    label_time = (t_start - weather['Time'].iloc[0]).total_seconds() / 60
+                    if label_time <= 60:
+                        track_temp = weather.loc[weather['Time'] == t_start, 'TrackTemp'].values[0]
+                        ax.annotate(f"{fastest_driver}", 
+                                    xy=(label_time, track_temp), 
+                                    xytext=(0, -15), 
+                                    textcoords='offset points',
+                                    fontsize=11, ha='center', va='center', 
+                                    fontweight='semibold', 
+                                    color=data_pilot_color[fastest_driver][1])
+
+
+            
+            max_air = air.max()
+            min_air = air.min()
+            max_air_time = time_in_minutes[air.idxmax()]
+            min_air_time = time_in_minutes[air.idxmin()]
+
+            ax.annotate(f"{max_air:.1f}°C", xy=(max_air_time, max_air), xytext=(0, 10), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+            ax.annotate(f"{min_air:.1f}°C", xy=(min_air_time, min_air), xytext=(0, -15), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+
+            # Annotazioni PISTA
+            max_track = track.max()
+            min_track = track.min()
+            max_track_time = time_in_minutes[track.idxmax()]
+            min_track_time = time_in_minutes[track.idxmin()]
+
+            ax.annotate(f"{max_track:.1f}°C", xy=(max_track_time, max_track), xytext=(0, 10), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+            ax.annotate(f"{min_track:.1f}°C", xy=(min_track_time, min_track), xytext=(0, -15), textcoords='offset points', ha='center',  fontsize=11, fontweight='semibold')
+
+            ax.set_xlabel("TIME (Minutes)", fontname='Verdana Pro', fontweight='semibold')
+            ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
+
+            min_air = air.min()
+            max_track = track.max()
+            ax.set_ylim(bottom=min_air - 5, top=max_track+2)
+            ax.yaxis.set_major_locator(ticker.MultipleLocator(5))
+
+        ax.set_ylabel("TEMPERATURE [°C]", fontname='Verdana Pro', fontweight='semibold')
+        plt.suptitle(f"TEMPERATURE TREND {session.name.upper()}", size=16, fontname='Verdana Pro', fontweight='bold')
+        ax.grid(True, axis='y', linewidth=0.6, alpha=0.3)
+        ax.legend()
+        plt.tight_layout()
+        fig.text(0.04, 0.96, f'{grand_prix} GP ANALYSIS', fontsize=17, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center')
+        fig.text(0.5, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
+
+        return fig
+
+    except:
+        return None
+
 
 if __name__ == "__main__":
     gui.run_gui()
