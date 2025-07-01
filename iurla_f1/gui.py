@@ -386,8 +386,8 @@ def run_streamlit_app():
 
                     if grand_prix:
                         event = fastf1.get_event(int(year), grand_prix)
-                        session_names = {'conventional': ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"],
-                                         'sprint': ["RACE", "SPRINT", "SPRINT QUALIFYING", "QUALIFYING", "FP1"]}
+                        session_names = {'conventional': ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"],
+                                         'sprint': ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"]}
 
                         # Determina il formato dell’evento
                         if event.EventFormat == 'conventional':
@@ -397,11 +397,11 @@ def run_streamlit_app():
 
                         # Filtra solo sessioni già iniziate
                         available_sessions = []
-                        for session_name in session_order:
+                        for i in [5,4,3,2,1]:
                             try:
-                                sess = event.get_session(session_name)
-                                if now >= sess.start_time:
-                                    available_sessions.append(session_name)
+                                sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=UTC).to_pydatetime()
+                                if now > sess_time:
+                                    available_sessions.append(session_order[i])
                             except Exception:
                                 continue
 
