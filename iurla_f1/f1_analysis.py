@@ -6364,7 +6364,7 @@ def plot_weather_lines(session, grand_prix, year, session_type):
         return fig
 
     except:
-        return None
+        return fig
 
 
 if __name__ == "__main__":
