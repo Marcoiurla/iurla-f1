@@ -824,7 +824,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
 
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
-                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1000, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
+                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 0, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
                     'SINGAPORE': -2000, 'UNITED STATES': 0, 'MEXICO': -5000, 'BRAZIL': -5500, 'LAS VEGAS': 4500, 'QATAR': 0, 'ABU DHABI': 0} 
         NSTRAIGHTS = 5 #5
         NCORNERS = 8 #12
@@ -2201,7 +2201,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         else:
             fig.text(0.92, positions[0]-0.09, list_sectors[0][2], ha="center", fontsize=13, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
             fig.text(0.92, positions[1]-0.09, list_sectors[1][2], ha="center", fontsize=13, color='#D9D9D9', fontname='Verdana Pro', fontweight='semibold', transform=fig.transFigure)
- 
+
+        plt.tight_layout()
         fig.subplots_adjust(hspace = 0.0)
 
         plt.xlim(0,max(list_telemetry[0]['Distance']))
@@ -2215,7 +2216,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             ab = AnnotationBbox(imagebox, (0.375, 0.50), xycoords='figure fraction', frameon=False)
             fig.add_artist(ab)
     '''
-        plt.tight_layout()
+        
         fig.text(0.375, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
 
         return fig, comments_all
