@@ -239,8 +239,8 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
         if current_start is not None:
             sc_periods.append((current_start, track_status['LapNumber'].max()))
 
-        for start, end in sc_periods:
-            ax.axvspan(start - 0.5, end + 0.5, color='orange', alpha=0.08)
+        #for start, end in sc_periods:
+         #   ax.axvspan(start - 0.5, end + 0.5, color='orange', alpha=0.08)
 
         ax.set(ylabel='LAP TIME', xlabel='LAPS')
         legend_elements = []
@@ -6244,22 +6244,7 @@ def plot_weather_lines(session, grand_prix, year, session_type):
             ax.plot(laps_num, air_temp, label='AIR TEMPERATURE (°C)', color='tab:blue', linewidth=2)
             ax.plot(laps_num, track_temp, label='TRACK TEMPERATURE (°C)', color='tab:green', linewidth=2)
 
-            for i in range(0, len(ref_laps), 5):
-                sub_start = ref_laps.iloc[i]['LapStartTime']
-                sub_end = sub_start + ref_laps.iloc[i]['LapTime']
-                
-                sub_laps_all = laps[(laps['LapStartTime'] >= sub_start) & (laps['LapStartTime'] < sub_end)]
-                if not sub_laps_all.empty:
-                    fastest = sub_laps_all.loc[sub_laps_all['LapTime'].idxmin()]
-                    label_lap = i + 1
-                    temp = weather_per_lap[i][2]  # track temp del riferimento
-                    ax.annotate(f"{fastest['Driver']}", 
-                                xy=(label_lap, temp), 
-                                xytext=(0, -15), 
-                                textcoords='offset points',
-                                fontsize=11, ha='center', va='center',
-                                fontweight='semibold', 
-                                color=data_pilot_color[fastest['Driver']][1])
+            
 
 
             # Annotazioni ARIA
@@ -6302,30 +6287,7 @@ def plot_weather_lines(session, grand_prix, year, session_type):
             ax.plot(time_in_minutes, air, label='AIR TEMPERATURE (°C)', color='tab:blue', linewidth=2.2)
             ax.plot(time_in_minutes, track, label='TRACK TEMPERATURE (°C)', color='tab:green', linewidth=2.2)
 
-            # Calcola il pilota più veloce ogni 5 minuti
-            time_windows = weather['Time']
-            for t_start in time_windows:
-                t_end = t_start + time_interval
-
-                laps_in_range = session.laps[(session.laps['LapStartTime'] >= t_start) &
-                                            (session.laps['LapStartTime'] < t_end)]
-                
-                valid_laps = laps_in_range[laps_in_range['LapTime'].notna()]
-                if not valid_laps.empty:
-                    fastest_lap = valid_laps.loc[valid_laps['LapTime'].idxmin()]
-                    fastest_driver = fastest_lap['Driver']
-
-                    label_time = (t_start - weather['Time'].iloc[0]).total_seconds() / 60
-                    if label_time <= 60:
-                        track_temp = weather.loc[weather['Time'] == t_start, 'TrackTemp'].values[0]
-                        ax.annotate(f"{fastest_driver}", 
-                                    xy=(label_time, track_temp), 
-                                    xytext=(0, -15), 
-                                    textcoords='offset points',
-                                    fontsize=11, ha='center', va='center', 
-                                    fontweight='semibold', 
-                                    color=data_pilot_color[fastest_driver][1])
-
+            
 
             
             max_air = air.max()
