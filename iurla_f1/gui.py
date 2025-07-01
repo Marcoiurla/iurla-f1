@@ -401,7 +401,7 @@ def run_streamlit_app():
                             try:
                                 sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=UTC).to_pydatetime()
                                 if now > sess_time:
-                                    available_sessions.append(session_order[i])
+                                    available_sessions.append(session_order[i-1])
                             except Exception:
                                 continue
 
