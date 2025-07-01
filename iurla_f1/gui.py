@@ -386,20 +386,33 @@ def run_streamlit_app():
 
                     if grand_prix:
                         event = fastf1.get_event(int(year), grand_prix)
-                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=UTC).to_pydatetime()
-                        now = datetime.now(UTC)
-                        if now < gp_datetime:
+                        session_names = {'conventional': ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"],
+                                         'sprint': ["RACE", "SPRINT", "SPRINT QUALIFYING", "QUALIFYING", "FP1"]}
+
+                        # Determina il formato dell’evento
+                        if event.EventFormat == 'conventional':
+                            session_order = session_names['conventional']
+                        else:
+                            session_order = session_names['sprint']
+
+                        # Filtra solo sessioni già iniziate
+                        available_sessions = []
+                        for session_name in session_order:
+                            try:
+                                sess = event.get_session(session_name)
+                                if now >= sess.start_time:
+                                    available_sessions.append(session_name)
+                            except Exception:
+                                continue
+
+                        if not available_sessions:
                             with col3:
                                 st.error(f"🚧 {grand_prix} GP **HAS NOT YET BEEN HELD**. Please try again after the first session.")
                                 return
-                        if event.EventFormat == 'conventional':
-                            with col3:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
-                        else:
-                            with col3:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
+
+                        with col3:
+                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
+                            session_type = st.selectbox(".", [""] + available_sessions, index=0, label_visibility="hidden")
                             
                         if session_type:   
                             try:
