@@ -147,7 +147,8 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                                     if comment != "":
                                         if comment == stint[0]:
                                             st.markdown(f"- {comment}")
-                                        st.markdown(f"{comment}")
+                                        else:
+                                            st.markdown(f"{comment}")
 
                 if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
                     fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
