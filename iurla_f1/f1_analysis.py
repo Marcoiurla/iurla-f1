@@ -341,29 +341,31 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
                 def compare_mean(driver1, driver2):
                     delta = driver2['Mean_sec'] - driver1['Mean_sec']
                     options = [
-                        f"Nel {N_STINT}° stint su mescola {driver1['Compound']}, {driver1['Driver']} è stato più veloce di {driver2['Driver']} di {delta:.3f}s/giro.",
-                        f"{driver1['Driver']} ha completato il {N_STINT}° stint con la {driver1['Compound']} mantenendo un passo medio inferiore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
-                        f"Con la {driver1['Compound']} nel {N_STINT} stint, {driver1['Driver']} ha fatto segnare una media di {driver1['Mean']}, più veloce di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
-                        f"{driver1['Driver']} ha avuto la meglio su {driver2['Driver']} nel {N_STINT}° stint con la {driver1['Compound']}, risultando più rapido di {delta:.3f}s/giro.",
-                        f"{driver1['Driver']} ha completato il {N_STINT}° stint su {driver1['Compound']} con un ritmo medio di {driver1['Mean']}, migliore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
-                        f"Nel {N_STINT}° stint con la {driver1['Compound']}, {driver1['Driver']} ha girato mediamente {delta:.3f}s più veloce di {driver2['Driver']}.",
-                        f"Nel {N_STINT}° stint {driver2['Driver']} ha accusato un passo medio peggiore di {delta:.3f}s/giro rispetto a {driver1['Driver']} con mescola {driver1['Compound']}.",
-                        f"{driver1['Driver']} è stato più rapido nel {N_STINT}° stint con la {driver1['Compound']}, distanziando {driver2['Driver']} di {delta:.3f}s a giro.",
-                    ]
+                            f"In the {N_STINT} stint on {driver1['Compound']} compound, {driver1['Driver']} was faster than {driver2['Driver']} by {delta:.3f}s per lap.",
+                            f"{driver1['Driver']} completed the {N_STINT} stint on the {driver1['Compound']} with an average pace {delta:.3f}s/lap quicker than {driver2['Driver']}.",
+                            f"Using the {driver1['Compound']} in the {N_STINT} stint, {driver1['Driver']} averaged {driver1['Mean']}, which was {delta:.3f}s/lap faster than {driver2['Driver']}.",
+                            f"{driver1['Driver']} had the upper hand over {driver2['Driver']} in the {N_STINT} stint on {driver1['Compound']}, lapping {delta:.3f}s quicker per lap.",
+                            f"{driver1['Driver']} completed the {N_STINT} stint on the {driver1['Compound']} with an average pace of {driver1['Mean']}, {delta:.3f}s/lap better than {driver2['Driver']}.",
+                            f"In the {N_STINT} stint with the {driver1['Compound']} compound, {driver1['Driver']} lapped on average {delta:.3f}s faster than {driver2['Driver']}.",
+                            f"In the {N_STINT} stint, {driver2['Driver']} posted a worse average pace by {delta:.3f}s/lap compared to {driver1['Driver']} on {driver1['Compound']}.",
+                            f"{driver1['Driver']} was quicker in the {N_STINT} stint on the {driver1['Compound']}, pulling away from {driver2['Driver']} by {delta:.3f}s per lap.",
+                        ]
+
                     return random.choice(options)
 
                 def compare_deg(driver1, driver2):
                     delta = driver2['Deg'] - driver1['Deg']
                     options = [
-                        f"{driver1['Driver']} ha gestito meglio le gomme nel {N_STINT}° stint con mescola {driver1['Compound']}, accusando un degrado inferiore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
-                        f"Nel {N_STINT}° stint con la {driver1['Compound']}, {driver1['Driver']} ha avuto un degrado minore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
-                        f"{driver1['Driver']} è stato più costante nel {N_STINT}° stint (mescola: {driver1['Compound']}), contenendo meglio il degrado rispetto a {driver2['Driver']}.",
-                        f"{driver2['Driver']} ha mostrato un degrado più marcato rispetto a {driver1['Driver']} nel {N_STINT}° stint su {driver1['Compound']}, perdendo {driver2['Deg']:.3f}s/giro.",
-                        f"Gestione gomme più efficace per {driver1['Driver']} nel {N_STINT}° stint con {driver1['Compound']}, con un degrado inferiore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
-                        f"Nel {N_STINT}° stint (compound: {driver1['Compound']}), {driver2['Driver']} ha degradato maggiormente rispetto a {driver1['Driver']} con un degrado di {driver2['Deg']:.3f}s/giro.",
-                        f"{driver1['Driver']} ha limitato il degrado nel {N_STINT}° stint con mescola {driver1['Compound']}, guadagnando terreno su {driver2['Driver']}.",
-                        f"{driver1['Driver']} ha avuto una gestione gomme superiore nel {N_STINT}° stint (mescola: {driver1['Compound']}), degradando meno di {driver2['Driver']} di {delta:.3f}s/giro.",
-                    ]
+                            f"{driver1['Driver']} managed tyre wear better in the {N_STINT} stint on the {driver1['Compound']} compound, suffering {delta:.3f}s/lap less degradation than {driver2['Driver']}.",
+                            f"In the {N_STINT} stint on the {driver1['Compound']}, {driver1['Driver']} showed {delta:.3f}s/lap less degradation than {driver2['Driver']}.",
+                            f"{driver1['Driver']} was more consistent during the {N_STINT} stint (compound: {driver1['Compound']}), managing degradation better than {driver2['Driver']}.",
+                            f"{driver2['Driver']} suffered more degradation than {driver1['Driver']} in the {N_STINT} stint on {driver1['Compound']}, losing {driver2['Deg']:.3f}s per lap.",
+                            f"Better tyre management for {driver1['Driver']} in the {N_STINT} stint on {driver1['Compound']}, with {delta:.3f}s/lap less degradation than {driver2['Driver']}.",
+                            f"In the {N_STINT} stint (compound: {driver1['Compound']}), {driver2['Driver']} degraded more than {driver1['Driver']}, with a degradation of {driver2['Deg']:.3f}s/lap.",
+                            f"{driver1['Driver']} contained tyre degradation in the {N_STINT} stint on the {driver1['Compound']}, gaining ground on {driver2['Driver']}.",
+                            f"{driver1['Driver']} had superior tyre management in the {N_STINT} stint (compound: {driver1['Compound']}), degrading {delta:.3f}s/lap less than {driver2['Driver']}.",
+                        ]
+
                     if delta > 0.04:
                         return random.choice(options)
                     else: return ""
