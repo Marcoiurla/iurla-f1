@@ -1578,8 +1578,10 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
             #ax[4].axvspan(straight[0], straight[1], color=color, alpha=0.2)
         prev_corner=(-100,-100)
+        used_corners = []
         for time_corner, corner in zip(corners_deltas, corners_new):
             if corner[0]-prev_corner[1] > 50:
+                used_corners.append(corner)
                 pos = statistics.mean(corner)
                 if time_corner>0:
                     text = f' -{time_corner:.3f} '
@@ -1587,13 +1589,78 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                 else:
                     text = f' {time_corner:.3f} '
                     color = colors[1]
-                ax[4].text(pos-100, min(delta_time)+0.0, text, fontsize=SIZE_GAP, fontweight= 'semibold', color=color, verticalalignment='top')
+
+                #ax[0].axvspan(corner[0], corner[1], color=color, alpha=ALPHA)
+                ax[4].text(pos-120, min(delta_time)-0.03, text, fontsize=SIZE_GAP, fontweight= 'semibold', color=color, verticalalignment='top')
                 '''ax[0].axvline(x=corner[0], linewidth=1, color='green', alpha = 1)
                 ax[0].axvline(x=corner[1], linewidth=1, color='green', alpha = 1)
                 ax[4].axvline(x=corner[0], linewidth=1, color='green', alpha = 1)
                 ax[4].axvline(x=corner[1], linewidth=1, color='green', alpha = 1)'''
                 prev_corner=corner
             #ax[4].axvspan(corner[0], corner[1], color=color, alpha=0.2)
+
+        straight_deltas = []
+        straight_new = []
+        try:
+            first_start = used_corners[0][0]
+            for tel in list_telemetry:
+                idx_start = (tel['Distance'] - 0).abs().idxmin()
+                idx_end = (tel['Distance'] - first_start).abs().idxmin()
+                time = delta_time[idx_end] - delta_time[idx_start]
+
+            straight_deltas.append(time)
+            straight_new.append((0, first_start))
+        except Exception as e:
+            print(f"Errore nel primo tratto: {e}")
+
+        for i in range(len(used_corners) - 1):
+            try:
+                start = used_corners[i][1]     # fine della curva i
+                end = used_corners[i + 1][0]   # inizio della curva i+1
+                if end - start < 150:
+                    continue  # ignora tratti troppo brevi
+
+                for tel in list_telemetry:
+                    idx_start = (tel['Distance'] - start).abs().idxmin()
+                    idx_end = (tel['Distance'] - end).abs().idxmin()
+                    
+                    time = delta_time[idx_end] - delta_time[idx_start]
+
+                straight_deltas.append(time)
+                straight_new.append((start, end))
+            except Exception as e:
+                print(f"Errore nel tratto tra {i} e {i+1}: {e}")
+                pass
+
+        try:
+            last_end = used_corners[-1][1]
+            for tel in list_telemetry:
+                idx_end = min(len(tel) - 1, len(delta_time) - 1)
+                idx_start = (tel['Distance'] - last_end).abs().idxmin()
+                #idx_end = (tel['Distance'] - max_dist).abs().idxmin()
+
+                time = delta_time[idx_end] - delta_time[idx_start]
+                max_dist = tel['Distance'].iloc[idx_end]
+            straight_deltas.append(time)
+            straight_new.append((last_end, max_dist))
+        except Exception as e:
+            print(f"Errore nell’ultimo tratto: {e}")
+
+
+        for time_straight, section in zip(straight_deltas, straight_new):
+            try:
+                pos = statistics.mean(section)
+                if time_straight > 0:
+                    text = f' -{time_straight:.3f} '
+                    color = colors[0]
+                else:
+                    text = f' {time_straight:.3f} '
+                    color = colors[1]
+
+                #ax[0].axvspan(section[0], section[1], color=color, alpha=ALPHA)
+                ax[4].text(pos-120, min(delta_time)-0.03, text, fontsize=SIZE_GAP, fontweight= 'semibold', color=color, verticalalignment='top')
+            except Exception as e:
+                print(f"Errore nel disegno del rettilineo {section}: {e}")
 
 
 
