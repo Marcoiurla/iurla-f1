@@ -211,19 +211,9 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
         fig.text(0.045, 0.955, f'{grand_prix} GP ANALYSIS', fontsize=12, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center')
         ax.set_title('Powered by Marco Iurlandino', loc='right', size=10, verticalalignment='top', color='#D9D9D9') 
 
-        degs = []
-        dict_degs = {}
+        
         for i, driver in enumerate(drivers):
             ax.plot(laps_dict[driver]['RaceLapNumber'], laps_dict[driver]['LapTime_sec'], label=driver, color=colors[i])
-            # Fit a line of best fit (linear regression)
-            coefficients = np.polyfit(laps_dict[driver]['RaceLapNumber'], laps_dict[driver]['LapTime_sec'], 1)
-            polynomial = np.poly1d(coefficients)
-            x_fit = np.linspace(laps_dict[driver]['RaceLapNumber'].min(), laps_dict[driver]['RaceLapNumber'].max(), 100)
-            y_fit = polynomial(x_fit)
-
-            slope = coefficients[0]  # The first element of coefficients is the slope
-            degs.append(slope)
-            dict_degs[driver] = slope
 
         # Add scatter points for tire colors
         for i, driver in enumerate(drivers):
@@ -388,7 +378,7 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
         return fig, comments_stint
 
     except:
-        return None
+        return None, None
 
 # Plot 2: Lap time distribution
 def plot_lap_time_distribution(session, grand_prix, year):
