@@ -204,7 +204,7 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
 
         mean_dict = {driver: format_lap_time2((laps_dict[driver]['LapTime_sec']).mean()) for driver in drivers}
 
-        plt.rcParams['figure.figsize'] = [10, 6]
+        plt.rcParams['figure.figsize'] = [12, 6]
         fig, ax = plt.subplots(1)
         fig.suptitle(f"{session.name.upper()} PACE {drivers[0]} - {drivers[1]}", size=18, verticalalignment='top', fontname='Verdana Pro', fontweight='bold')
 
