@@ -133,10 +133,15 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                         show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
 
             elif "Race".upper() in session_type:
-                fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
+                fig, comments_stint = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
                 if fig is not None:
                     show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                
+                    with st.expander("🧠 AI RACE ANALYSIS", expanded=False):
+                            for stint in comments_stint:
+                                for comment in stint:
+                                    if comment != "":
+                                        st.markdown(f"{comment}")
+
                 if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
                     fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
                     if fig is not None:
