@@ -170,7 +170,7 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
                                         'LEC': ('-', '#5c0a0a'),   'ERI': ('-', '#800000')}
             
 
-
+        comments_stint = []
         laps = session.laps.pick_accurate()
         track_status = session.laps[['LapNumber', 'TrackStatus']].dropna()
         colors = [data_pilot_color_different[driver][1] for driver in drivers]
@@ -211,8 +211,19 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
         fig.text(0.045, 0.955, f'{grand_prix} GP ANALYSIS', fontsize=12, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center')
         ax.set_title('Powered by Marco Iurlandino', loc='right', size=10, verticalalignment='top', color='#D9D9D9') 
 
+        degs = []
+        dict_degs = {}
         for i, driver in enumerate(drivers):
             ax.plot(laps_dict[driver]['RaceLapNumber'], laps_dict[driver]['LapTime_sec'], label=driver, color=colors[i])
+            # Fit a line of best fit (linear regression)
+            coefficients = np.polyfit(laps_dict[driver]['RaceLapNumber'], laps_dict[driver]['LapTime_sec'], 1)
+            polynomial = np.poly1d(coefficients)
+            x_fit = np.linspace(laps_dict[driver]['RaceLapNumber'].min(), laps_dict[driver]['RaceLapNumber'].max(), 100)
+            y_fit = polynomial(x_fit)
+
+            slope = coefficients[0]  # The first element of coefficients is the slope
+            degs.append(slope)
+            dict_degs[driver] = slope
 
         # Add scatter points for tire colors
         for i, driver in enumerate(drivers):
@@ -288,8 +299,93 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
             imagebox = OffsetImage(imgquantum, zoom=0.07, alpha=0.25)  # Modifica zoom se necessario
             ab = AnnotationBbox(imagebox, (0.50, 0.50), xycoords='figure fraction', frameon=False)
             fig.add_artist(ab)'''
-    
-        return fig
+
+        for N_STINT in range(1,4):
+            try:
+                laps_dict = {driver: laps.pick_driver(driver).loc[laps.pick_driver(driver)['Stint'] == N_STINT] for driver in drivers}
+                for driver in drivers:
+                    laps_dict[driver]['RaceLapNumber'] = laps_dict[driver]['LapNumber'] - 1
+                tire_color_map = {'SOFT': 'red','MEDIUM': 'yellow','HARD': 'white','INTERMEDIATE': 'green','WET': 'blue', 'nan': 'grey'}
+                compound_tire_color = {'red': 'SOFT', 'yellow': 'MEDIUM', 'white': 'HARD', 'green': 'INTERMEDIATE', 'blue': 'WET', 'grey': 'nan'}
+
+                # Add a column for tire color in the laps data
+                for driver in drivers:
+                    laps_dict[driver]['TireColor'] = laps_dict[driver]['Compound'].map(tire_color_map)
+
+                pit_exit_laps = {}
+                for driver in drivers:
+                    laps_dict[driver]['LapTime_sec'] = laps_dict[driver]['LapTime'].dt.total_seconds()
+                    pit_exit_laps[driver] = laps[laps["PitInTime"].notna()]["LapNumber"].values
+
+                mean_dict = {driver: format_lap_time2((laps_dict[driver]['LapTime_sec']).mean()) for driver in drivers}
+                compund_dict = {driver: laps_dict[driver]['Compound'].values[0] for driver in drivers}
+
+                degs = []
+                dict_degs = {}
+                for i, driver in enumerate(drivers):
+                    # Fit a line of best fit (linear regression)
+                    coefficients = np.polyfit(laps_dict[driver]['RaceLapNumber'], laps_dict[driver]['LapTime_sec'], 1)
+                    slope = coefficients[0]  # The first element of coefficients is the slope
+                    degs.append(slope)
+                    dict_degs[driver] = slope
+
+                min_lap = min([laps_dict[driver]['RaceLapNumber'].min() for driver in drivers])
+                max_lap = max([laps_dict[driver]['RaceLapNumber'].max() for driver in drivers])
+                
+
+                def format_lap_time3(x):
+                    minutes = int(x[0])*60
+                    seconds = float(x[2:])
+                    return minutes+seconds
+
+                dict_plot = []
+                for i, driver in enumerate(drivers):
+                    if N_STINT != 0:
+                        dict_plot.append({'Driver': driver, 'Mean': (mean_dict[driver]), 'Deg': dict_degs[driver], 'Compound': compund_dict[driver], 'Mean_sec': format_lap_time3(mean_dict[driver])})
+
+                sorted_mean_dict = sorted(dict_plot, key=lambda x: x['Mean'])
+                sorted_deg_dict = sorted(dict_plot, key=lambda x: x['Deg'])
+                fastest_driver = sorted_mean_dict[0]
+                lowest_deg_driver = sorted_deg_dict[0]
+
+                def compare_mean(driver1, driver2):
+                    delta = driver2['Mean_sec'] - driver1['Mean_sec']
+                    options = [
+                        f"Nel {N_STINT}° stint su mescola {driver1['Compound']}, {driver1['Driver']} è stato più veloce di {driver2['Driver']} di {delta:.3f}s/giro.",
+                        f"{driver1['Driver']} ha completato il {N_STINT}° stint con la {driver1['Compound']} mantenendo un passo medio inferiore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
+                        f"Con la {driver1['Compound']} nel {N_STINT} stint, {driver1['Driver']} ha fatto segnare una media di {driver1['Mean']}, più veloce di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
+                        f"{driver1['Driver']} ha avuto la meglio su {driver2['Driver']} nel {N_STINT}° stint con la {driver1['Compound']}, risultando più rapido di {delta:.3f}s/giro.",
+                        f"{driver1['Driver']} ha completato il {N_STINT}° stint su {driver1['Compound']} con un ritmo medio di {driver1['Mean']}, migliore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
+                        f"Nel {N_STINT}° stint con la {driver1['Compound']}, {driver1['Driver']} ha girato mediamente {delta:.3f}s più veloce di {driver2['Driver']}.",
+                        f"Nel {N_STINT}° stint {driver2['Driver']} ha accusato un passo medio peggiore di {delta:.3f}s/giro rispetto a {driver1['Driver']} con mescola {driver1['Compound']}.",
+                        f"{driver1['Driver']} è stato più rapido nel {N_STINT}° stint con la {driver1['Compound']}, distanziando {driver2['Driver']} di {delta:.3f}s a giro.",
+                    ]
+                    return random.choice(options)
+
+                def compare_deg(driver1, driver2):
+                    delta = driver2['Deg'] - driver1['Deg']
+                    options = [
+                        f"{driver1['Driver']} ha gestito meglio le gomme nel {N_STINT}° stint con mescola {driver1['Compound']}, accusando un degrado inferiore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
+                        f"Nel {N_STINT}° stint con la {driver1['Compound']}, {driver1['Driver']} ha avuto un degrado minore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
+                        f"{driver1['Driver']} è stato più costante nel {N_STINT}° stint (mescola: {driver1['Compound']}), contenendo meglio il degrado rispetto a {driver2['Driver']}.",
+                        f"{driver2['Driver']} ha mostrato un degrado più marcato rispetto a {driver1['Driver']} nel {N_STINT}° stint su {driver1['Compound']}, perdendo {driver2['Deg']:.3f}s/giro.",
+                        f"Gestione gomme più efficace per {driver1['Driver']} nel {N_STINT}° stint con {driver1['Compound']}, con un degrado inferiore di {delta:.3f}s/giro rispetto a {driver2['Driver']}.",
+                        f"Nel {N_STINT}° stint (compound: {driver1['Compound']}), {driver2['Driver']} ha degradato maggiormente rispetto a {driver1['Driver']} con un degrado di {driver2['Deg']:.3f}s/giro.",
+                        f"{driver1['Driver']} ha limitato il degrado nel {N_STINT}° stint con mescola {driver1['Compound']}, guadagnando terreno su {driver2['Driver']}.",
+                        f"{driver1['Driver']} ha avuto una gestione gomme superiore nel {N_STINT}° stint (mescola: {driver1['Compound']}), degradando meno di {driver2['Driver']} di {delta:.3f}s/giro.",
+                    ]
+                    if delta > 0.04:
+                        return random.choice(options)
+                    else: return ""
+                
+                comments_mean = compare_mean(sorted_mean_dict[0], sorted_mean_dict[1])
+                comments_deg = compare_deg(sorted_deg_dict[0], sorted_deg_dict[1])
+                comments_stint.append([comments_mean,comments_deg])
+
+            except: pass
+
+
+        return fig, comments_stint
 
     except:
         return None
