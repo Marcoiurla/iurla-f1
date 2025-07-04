@@ -82,7 +82,7 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
 
         if year == 2025:
             data_pilot_color_different = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#44fceb'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#5858fc'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#5858fc'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--','#5858fc'), 
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#fcb25d'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#ff5959'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#4a6685'),   'SAR': ('--', '#006f62'),
@@ -90,7 +90,7 @@ def plot_stint_comparison(session, drivers, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#029c8a'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00A0DD'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#f7e6e6'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#6df76d'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#6df76d'),   'SHW': ('--', '#00E701'), 'ARO': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
         if year == 2024:
             data_pilot_color_different = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#44fceb'),
                                         'VER': ('-', '#0000FF'),   'PER': ('-', '#5858fc'),  
@@ -389,7 +389,7 @@ def plot_lap_time_distribution(session, grand_prix, year):
         
         if year == 2025:
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'), 
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -397,7 +397,7 @@ def plot_lap_time_distribution(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ARO': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
         if year == 2024:
             data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
                                         'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
@@ -564,7 +564,7 @@ def plot_race_pace_top10(session, grand_prix, year):
             
         if year == 2025:
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'), 
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -572,7 +572,7 @@ def plot_race_pace_top10(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ARO': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
         if year == 2024:
             data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
                                         'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
@@ -751,7 +751,7 @@ def plot_best_laps(session, grand_prix, year):
             
         if year == 2025:
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'), 
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -759,7 +759,7 @@ def plot_best_laps(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ARO': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
         if year == 2024:
             data_pilot_color = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#00d2be'),
                                         'VER': ('-', '#0000FF'),   'PER': ('-', '#0000FF'),  
@@ -912,7 +912,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
 
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
-                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1500, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
+                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1000, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
                     'SINGAPORE': -2000, 'UNITED STATES': 0, 'MEXICO': -5000, 'BRAZIL': -5500, 'LAS VEGAS': 4500, 'QATAR': 0, 'ABU DHABI': 0} 
         NSTRAIGHTS = 5 #5
         NCORNERS = 8 #12
@@ -926,7 +926,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -934,9 +934,9 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -944,7 +944,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -2390,7 +2390,7 @@ def plot_g_force(session, drivers, grand_prix, year):
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -2398,9 +2398,9 @@ def plot_g_force(session, drivers, grand_prix, year):
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -2408,7 +2408,7 @@ def plot_g_force(session, drivers, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -2848,7 +2848,7 @@ def plot_track_dominance(session, driver1, driver2, grand_prix, year, session_ty
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -2856,9 +2856,9 @@ def plot_track_dominance(session, driver1, driver2, grand_prix, year, session_ty
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -2866,7 +2866,7 @@ def plot_track_dominance(session, driver1, driver2, grand_prix, year, session_ty
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -3264,7 +3264,7 @@ def plot_fp_race_pace(session, drivers, grand_prix, year, session_type):
         
         if year == 2025:
             data_pilot_color_different = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#44fceb'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#5858fc'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#5858fc'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--','#5858fc'), 
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#fcb25d'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#ff5959'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#4a6685'),   'SAR': ('--', '#006f62'),
@@ -3272,7 +3272,7 @@ def plot_fp_race_pace(session, drivers, grand_prix, year, session_type):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#029c8a'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00A0DD'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#f7e6e6'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#6df76d'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#6df76d'),   'SHW': ('--', '#00E701'), 'ARO': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
         if year == 2024:
             data_pilot_color_different = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#44fceb'),
                                         'VER': ('-', '#0000FF'),   'PER': ('-', '#5858fc'),  
@@ -3565,7 +3565,7 @@ def plot_stint_comparison2(session, drivers, grand_prix, year):
 
         if year == 2025:
             data_pilot_color_different = {'RUS': '#00d2be',   'ANT': '#44fceb',   'BOT': '#00d2be', 'VES':'#44fceb',
-                                        'VER': '#0000FF',   'TSU':  '#5858fc',   'PER': '#006f62', 'IWA': '#5858fc', 
+                                        'VER': '#0000FF',   'TSU':  '#5858fc',   'PER': '#006f62', 'IWA': '#5858fc', 'LIN': '#5858fc',
                                         'NOR': '#ff8700',   'PIA': '#fcb25d',   'RIC': '#006f62', 'DUN': '#fcb25d',
                                         'LEC': '#dc0000',   'HAM': '#ff5959',   'GIO': '#ffffff', 'BEG': '#dc0000',
                                         'LAW': '#2b4562',   'HAD': '#4a6685',   'SAR': '#006f62',
@@ -3573,7 +3573,7 @@ def plot_stint_comparison2(session, drivers, grand_prix, year):
                                         'ALO': '#006f62',   'STR': '#029c8a',   'DRU': '#006f62',
                                         'ALB': '#00c5dd',   'SAI': '#00A0DD',   'BRO': '#00c5dd', 'MAR': '#00c5dd', 
                                         'OCO': '#ffffff',   'BEA': '#f7e6e6',   'MAG': '#006f62',
-                                        'HUL': '#00E701',   'BOR': '#6df76d',   'SHW': '#00E701', 'ZHO': '#006f62'}
+                                        'HUL': '#00E701',   'BOR': '#6df76d',   'SHW': '#00E701', 'ZHO': '#006f62', 'ARO': '#00E701'}
         if year == 2024:
             data_pilot_color_different = {'HAM': ('-', '#00d2be'),   'RUS': ('-', '#44fceb'),
                                         'VER': ('-', '#0000FF'),   'PER': ('-', '#5858fc'),  
@@ -3853,7 +3853,7 @@ def plot_top_speeds(session, grand_prix, year):
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -3861,9 +3861,9 @@ def plot_top_speeds(session, grand_prix, year):
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -3871,7 +3871,7 @@ def plot_top_speeds(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -4174,7 +4174,7 @@ def plot_ideal_lap(session, grand_prix, year):
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -4182,9 +4182,9 @@ def plot_ideal_lap(session, grand_prix, year):
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -4192,7 +4192,7 @@ def plot_ideal_lap(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -4591,7 +4591,7 @@ def plot_best_sectors(session, grand_prix, year):
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -4599,9 +4599,9 @@ def plot_best_sectors(session, grand_prix, year):
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -4609,7 +4609,7 @@ def plot_best_sectors(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -5020,7 +5020,7 @@ def plot_efficiency(session, grand_prix, year):
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -5028,9 +5028,9 @@ def plot_efficiency(session, grand_prix, year):
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -5038,7 +5038,7 @@ def plot_efficiency(session, grand_prix, year):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -5423,7 +5423,7 @@ def plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, yea
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -5431,9 +5431,9 @@ def plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, yea
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -5441,7 +5441,7 @@ def plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, yea
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
@@ -6176,7 +6176,7 @@ def plot_weather_lines(session, grand_prix, year, session_type):
                         'Haas F1 Team': '#ffffff', 'HAA': '#ffffff',    'Kick Sauber': '#00E701', 'SAU': '#00E701'}
 
             dict_driver_team = {'ANT': 'Mercedes', 'RUS': 'Mercedes', 'BOT': 'Mercedes', 'VES': 'Mercedes',
-                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing',
+                                'VER': 'Red Bull Racing', 'TSU': 'Red Bull Racing', 'MAX': 'Red Bull Racing', 'PER': 'Red Bull Racing', 'IWA': 'Red Bull Racing', 'LIN': 'Red Bull Racing',
                                 'NOR': 'McLaren', 'PIA': 'McLaren', 'DUN': 'McLaren',
                                 'LEC': 'Ferrari', 'HAM': 'Ferrari', 'GIO': 'Ferrari', 'BEG': 'Ferrari',
                                 'LAW': 'RB', 'HAD': 'RB', 'LAW': 'Racing Bulls', 'HAD': 'Racing Bulls',
@@ -6184,9 +6184,9 @@ def plot_weather_lines(session, grand_prix, year, session_type):
                                 'ALO': 'Aston Martin', 'STR': 'Aston Martin', 'DRU': 'Aston Martin',
                                 'ALB': 'Williams', 'SAI': 'Williams', 'BRO': 'Williams', 'MAR': 'Williams',
                                 'OCO': 'Haas F1 Team', 'BEA': 'Haas F1 Team', 'HIR': 'Haas F1 Team',
-                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber'}
+                                'HUL': 'Kick Sauber', 'BOR': 'Kick Sauber', 'ARO': 'Kick Sauber'}
             data_pilot_color = {'RUS': ('-', '#00d2be'),   'ANT': ('-', '#00d2be'),   'BOT': ('--', '#00d2be'), 'VES': ('--', '#44fceb'),
-                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 
+                                        'VER': ('-', '#0000FF'),   'TSU': ('-', '#0000FF'),   'PER': ('--', '#006f62'), 'IWA': ('--', '#5858fc'), 'LIN': ('--', '#5858fc'),
                                         'NOR': ('-', '#ff8700'),   'PIA': ('-', '#ff8700'),   'RIC': ('--', '#006f62'), 'DUN': ('-', '#fcb25d'),
                                         'LEC': ('-', '#dc0000'),   'HAM': ('-', '#dc0000'),   'GIO': ('--', '#ffffff'), 'BEG': ('--', '#dc0000'),
                                         'LAW': ('-', '#2b4562'),   'HAD': ('-', '#2b4562'),   'SAR': ('--', '#006f62'),
@@ -6194,7 +6194,7 @@ def plot_weather_lines(session, grand_prix, year, session_type):
                                         'ALO': ('-', '#006f62'),   'STR': ('-', '#006f62'),   'DRU': ('--', '#006f62'),
                                         'ALB': ('-', '#00c5dd'),   'SAI': ('-', '#00c5dd'),   'BRO': ('--', '#00c5dd'), 'MAR': ('--', '#00c5dd'), 
                                         'OCO': ('-', '#ffffff'),   'BEA': ('-', '#ffffff'),   'MAG': ('--', '#006f62'),
-                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62')}
+                                        'HUL': ('-', '#00E701'),   'BOR': ('-', '#00E701'),   'SHW': ('--', '#00E701'), 'ZHO': ('--', '#006f62'), 'ARO': ('--', '#00E701')}
         if year == 2024:
             data_teams_color = {'Mercedes': '#00D2BE', 'MER': '#00D2BE',         'Red Bull Racing': '#0000FF', 'RDB': '#0000FF',
                         'McLaren': '#FF8700', 'MCL': '#FF8700',         'Ferrari': '#dc0000', 'FER': '#dc0000',
