@@ -912,7 +912,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
 
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
-                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1000, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
+                    'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1500, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
                     'SINGAPORE': -2000, 'UNITED STATES': 0, 'MEXICO': -5000, 'BRAZIL': -5500, 'LAS VEGAS': 4500, 'QATAR': 0, 'ABU DHABI': 0} 
         NSTRAIGHTS = 5 #5
         NCORNERS = 8 #12
