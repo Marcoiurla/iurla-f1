@@ -92,186 +92,220 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
 
         if session:
             if 'Qualifying'.upper() in session_type or 'Shootout'.upper() in session_type:
-                fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                if fig is not None:
-                    show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                    with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                        for comment in comments_all:
-                            st.markdown(f"{comment}")
+                try:
+                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+                            for comment in comments_all:
+                                st.markdown(f"{comment}")
+                except: pass
 
-                fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
-                if fig is not None:
-                    show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
+                try:
+                    fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
+                except: pass
 
                 if show_plots:
-                    fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('🌀 G-FORCE INSIGHTS', fig, f'G-FORCE_{driver1}-{driver2}_{session_type}')
-
-                    fig = f1_analysis.plot_best_laps(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('📊 BEST LAP DELTA', fig, f'BEST_LAP_DELTA_{session_type}')
-
-                    fig = f1_analysis.plot_ideal_lap(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('🔍 IDEAL LAP TIME - THEORETICAL BEST', fig, f'IDEAL_LAP_TIME_{session_type}')
-
-                    fig = f1_analysis.plot_best_sectors(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('⏱️ BEST SECTORS - DRIVER BY DRIVER', fig, f'BEST_SECTORS_{session_type}')
-
-                    fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-
-                    fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')
-
-                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-
+                    try:
+                        fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('🌀 G-FORCE INSIGHTS', fig, f'G-FORCE_{driver1}-{driver2}_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_best_laps(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('📊 BEST LAP DELTA', fig, f'BEST_LAP_DELTA_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_ideal_lap(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('🔍 IDEAL LAP TIME - THEORETICAL BEST', fig, f'IDEAL_LAP_TIME_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_best_sectors(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('⏱️ BEST SECTORS - DRIVER BY DRIVER', fig, f'BEST_SECTORS_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+                    except: pass
             elif "Race".upper() in session_type:
-                fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
-                if fig is not None:
-                    show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                    
-
-                fig, comments_stint = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
-                if fig is not None:
-                    show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} GRAPH', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                    with st.expander("🧠 AI RACE ANALYSIS", expanded=False):
-                            for stint in comments_stint:
-                                for comment in stint:
-                                    if comment != "":
-                                        if comment == stint[0]:
-                                            st.markdown(f"- {comment}")
-                                        else:
-                                            st.markdown(f"  {comment}")
-
-                if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
-                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                            for comment in comments_all:
-                                st.markdown(f"{comment}")
-                elif laps [0] == "" or laps[1] == "":
-                    pass
-                else:
-                    lap1 = int(laps[0])
-                    lap2 = int(laps[1])
-                    laps = [lap1,lap2]
-                    fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
-                    if fig is not None:
-                        show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
-
-                if show_plots:
-                    fig = f1_analysis.plot_lap_time_distribution(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('🔍 LAP TIME DISTRIBUTION - TOP 10', fig, f'LAP_TIME_DISTRIBUTION_{session_type}')
-
-                    fig = f1_analysis.plot_race_pace_top10(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('📊 MEAN RACE PACE - TOP 10', fig, f'MEAN_RACE_PACE_{session_type}')
-
-                    fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-
-                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-
-            elif session_type == "Sprint".upper():
-                fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
-                if fig is not None:
-                    show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-
-                if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
-                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                            for comment in comments_all:
-                                st.markdown(f"{comment}")
-                elif laps [0] == "" or laps[1] == "":
-                    pass
-                else:
-                    lap1 = int(laps[0])
-                    lap2 = int(laps[1])
-                    laps = [lap1,lap2]
-                    fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
-                    if fig is not None:
-                        show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
-
-                fig = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
-                if fig is not None:
-                    show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} GRAPH', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-
-                if show_plots:
-                    fig = f1_analysis.plot_lap_time_distribution(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('🔍 LAP TIME DISTRIBUTION - TOP 10', fig, f'LAP_TIME_DISTRIBUTION_{session_type}')
-
-                    fig = f1_analysis.plot_race_pace_top10(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('📊 MEAN RACE PACE - TOP 10', fig, f'MEAN_RACE_PACE_{session_type}')
-
-                    fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-
-                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-
-            elif session_type in ["FP1", "FP2", "FP3"]:
-                fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                if fig is not None:
-                    show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                    with st.expander("📋 Analisi AI della telemetria", expanded=False):
-                        for comment in comments_all:
-                            st.markdown(f"{comment}")
-
-                fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
-                if fig is not None:
-                    show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
-
-                if show_plots:
-                    fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download('🌀 G-FORCE INSIGHTS', fig, f'G-FORCE_{driver1}-{driver2}_{session_type}')
-
-                    fig = f1_analysis.plot_fp_race_pace(session, [driver1, driver2], grand_prix, int(year), session_type)
+                try:
+                    fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
                     if fig is not None:
                         show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-
-                    fig = f1_analysis.plot_best_laps(session, grand_prix, int(year))
+                except: pass
+                try:
+                    fig, comments_stint = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
                     if fig is not None:
-                        show_fig_with_download('📊 BEST LAP DELTA', fig, f'BEST_LAP_DELTA_{session_type}')  
-
-                    fig = f1_analysis.plot_ideal_lap(session, grand_prix, int(year))
+                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} GRAPH', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
+                        with st.expander("🧠 AI RACE ANALYSIS", expanded=False):
+                                for stint in comments_stint:
+                                    for comment in stint:
+                                        if comment != "":
+                                            if comment == stint[0]:
+                                                st.markdown(f"- {comment}")
+                                            else:
+                                                st.markdown(f"  {comment}")
+                except: pass
+                try:
+                    if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
+                        fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                            with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+                                for comment in comments_all:
+                                    st.markdown(f"{comment}")
+                    elif laps [0] == "" or laps[1] == "":
+                        pass
+                    else:
+                        lap1 = int(laps[0])
+                        lap2 = int(laps[1])
+                        laps = [lap1,lap2]
+                        fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
+                        if fig is not None:
+                            show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
+                except: pass
+                if show_plots:
+                    try:
+                        fig = f1_analysis.plot_lap_time_distribution(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('🔍 LAP TIME DISTRIBUTION - TOP 10', fig, f'LAP_TIME_DISTRIBUTION_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_race_pace_top10(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('📊 MEAN RACE PACE - TOP 10', fig, f'MEAN_RACE_PACE_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+                    except: pass
+            elif session_type == "Sprint".upper():
+                try:
+                    fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
                     if fig is not None:
-                        show_fig_with_download('🔍 IDEAL LAP TIME - THEORETICAL BEST', fig, f'IDEAL_LAP_TIME_{session_type}')
-
-                    fig = f1_analysis.plot_best_sectors(session, grand_prix, int(year))
+                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
+                except: pass
+                try:
+                    if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
+                        fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                            with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+                                for comment in comments_all:
+                                    st.markdown(f"{comment}")
+                    elif laps [0] == "" or laps[1] == "":
+                        pass
+                    else:
+                        lap1 = int(laps[0])
+                        lap2 = int(laps[1])
+                        laps = [lap1,lap2]
+                        fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
+                        if fig is not None:
+                            show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
+                except: pass
+                try:
+                    fig = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
                     if fig is not None:
-                        show_fig_with_download('⏱️ BEST SECTORS - DRIVER BY DRIVER', fig, f'BEST_SECTORS_{session_type}')  
-
-                    fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
+                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} GRAPH', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
+                except: pass
+                if show_plots:
+                    try:
+                        fig = f1_analysis.plot_lap_time_distribution(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('🔍 LAP TIME DISTRIBUTION - TOP 10', fig, f'LAP_TIME_DISTRIBUTION_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_race_pace_top10(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('📊 MEAN RACE PACE - TOP 10', fig, f'MEAN_RACE_PACE_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+                    except: pass
+            elif session_type in ["FP1", "FP2", "FP3"]:
+                try:
+                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
                     if fig is not None:
-                        show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-
-                    fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
+                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+                            for comment in comments_all:
+                                st.markdown(f"{comment}")
+                except: pass
+                try:
+                    fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
                     if fig is not None:
-                        show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')  
-
-                    fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-
+                        show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
+                except: pass
+                if show_plots:
+                    try:
+                        fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('🌀 G-FORCE INSIGHTS', fig, f'G-FORCE_{driver1}-{driver2}_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_fp_race_pace(session, [driver1, driver2], grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_best_laps(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('📊 BEST LAP DELTA', fig, f'BEST_LAP_DELTA_{session_type}')  
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_ideal_lap(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('🔍 IDEAL LAP TIME - THEORETICAL BEST', fig, f'IDEAL_LAP_TIME_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_best_sectors(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('⏱️ BEST SECTORS - DRIVER BY DRIVER', fig, f'BEST_SECTORS_{session_type}')  
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
+                        if fig is not None:
+                            show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')  
+                    except: pass
+                    try:
+                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
+                        if fig is not None:
+                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
+                    except: pass
                 
                 
 
@@ -964,10 +998,10 @@ def run_streamlit_app():
             submitted = st.form_submit_button("🏎️ START ANALYSIS", use_container_width=True)
         
     if submitted:
-       # try:
+        try:
             on_load_session(int(year), grand_prix, session_type, driver1, driver2, driverss, show_plots, laps)
-        #except:
-         #   st.error(f"**⚠️ ENTER ALL THE DATA.**")
+        except:
+            st.error(f"**⚠️ ENTER ALL THE DATA.**")
 
     
 
