@@ -157,6 +157,8 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                         with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
                             for comment in comments_all:
                                 st.markdown(f"{comment}")
+                elif laps [0] == "" or laps[1] == "":
+                    pass
                 else:
                     lap1 = int(laps[0])
                     lap2 = int(laps[1])
@@ -187,12 +189,22 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                 if fig is not None:
                     show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
 
-                fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                if fig is not None:
-                    show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                    with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                        for comment in comments_all:
-                            st.markdown(f"{comment}")
+                if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
+                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
+                    if fig is not None:
+                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+                            for comment in comments_all:
+                                st.markdown(f"{comment}")
+                elif laps [0] == "" or laps[1] == "":
+                    pass
+                else:
+                    lap1 = int(laps[0])
+                    lap2 = int(laps[1])
+                    laps = [lap1,lap2]
+                    fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
+                    if fig is not None:
+                        show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
 
                 fig = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
                 if fig is not None:
@@ -437,9 +449,9 @@ def run_streamlit_app():
                                         
                                         if session_type == 'RACE' or session_type == 'SPRINT':
                                             with col4:
-                                                lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                                lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                             with col5:
-                                                lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                                lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                             
                                             laps = [lap1,lap2]
                                         else: 
@@ -508,9 +520,9 @@ def run_streamlit_app():
 
                                         if session_type == 'RACE' or session_type == 'SPRINT':
                                             with col4:
-                                                lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                                lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                             with col5:
-                                                lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                                lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                             
                                             laps = [lap1,lap2]
                                         else: 
@@ -577,9 +589,9 @@ def run_streamlit_app():
 
                                     if session_type == 'RACE' or 'SPRINT' in session_type:
                                         with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                         with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                         
                                         laps = [lap1,lap2]
                                     else: 
@@ -647,9 +659,9 @@ def run_streamlit_app():
 
                                     if session_type == 'RACE' or 'SPRINT' in session_type:
                                         with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                         with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
                                         
                                         laps = [lap1,lap2]
                                     else: 
