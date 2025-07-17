@@ -362,7 +362,7 @@ def run_streamlit_app():
                 margin-bottom: 5px;
             }
             .subtitle {
-                font-size: 25px;
+                font-size: 20px;
                 font-style: italic;
                 
                 margin-bottom: 20px;
