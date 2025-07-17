@@ -404,7 +404,7 @@ def run_streamlit_app():
         
         </style>
         <div class="title">🏁 IURLA F1® — Race Data Explorer</div>
-        <div class="subtitle">Your ultimate tool to decode Formula 1 performance — from telemetry secrets to driving finesse!</div>
+        <div class="subtitle">Think like a Performance Engineer, guided by a unique AI AGENT — decode F1 telemetry, uncover insights, and capture every driving finesse with exportable HD graphs!</div>
         <hr>
         """,
         unsafe_allow_html=True
