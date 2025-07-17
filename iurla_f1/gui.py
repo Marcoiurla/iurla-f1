@@ -365,7 +365,7 @@ def run_streamlit_app():
                 font-size: 20px;
                 font-style: italic;
                 
-                margin-bottom: 20px;
+                margin-bottom: 18px;
             }
             .details{
                 font-size: 35px;
