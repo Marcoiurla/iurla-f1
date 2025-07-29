@@ -24,4 +24,6 @@ jobs:
       - name: Make and push empty commit
         run: |
           git commit --allow-empty -m "Keep alive commit"
+          git pull
+          git push
         
