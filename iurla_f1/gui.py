@@ -3,7 +3,7 @@ import f1_analysis
 import fastf1
 import io
 import base64
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 
 from fastf1 import get_session
 from fastf1._api import driver_info
@@ -431,8 +431,8 @@ def run_streamlit_app():
                     gp_list2 = []
                     for gp in gp_list[::-1]:
                         event = fastf1.get_event(int(year), gp)
-                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=UTC).to_pydatetime()
-                        now = datetime.now(UTC)
+                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
+                        now = datetime.now(timezone.utc)
                         if now > gp_datetime:
                             gp_list2.append(gp)
                             
@@ -454,7 +454,7 @@ def run_streamlit_app():
                         available_sessions = []
                         for i in [5,4,3,2,1]:
                             try:
-                                sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=UTC).to_pydatetime()
+                                sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
                                 if now > sess_time:
                                     available_sessions.append(session_order[i-1])
                             except Exception:
