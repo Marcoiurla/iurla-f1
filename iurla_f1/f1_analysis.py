@@ -28,7 +28,7 @@ from fastf1.core import Laps
 from scipy.interpolate import interp1d
 import streamlit as st
 import pandas as pd
- 
+
 LIST_LENGTH = {'AUSTRALIA': 5278,'CHINA': 5451,'JAPAN': 5807,'BAHRAIN': 5412,'SAUDI ARABIA': 6174,'MIAMI': 5412,'IMOLA': 4909,'MONACO': 3337,
                'SPAIN': 4657,'CANADA': 4361,'AUSTRIA': 4318,'SILVERSTONE': 5891,'BELGIUM': 7004,'HUNGARY': 4381,'NETHERLANDS': 4259,'MONZA': 5793,
                'AZERBAIJAN': 6003,'SINGAPORE': 4940,'UNITED STATES': 5513,'MEXICO': 4304,'BRAZIL': 4309,'LAS VEGAS': 6201,'QATAR': 5419,'ABU DHABI': 5281}
@@ -916,8 +916,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
                     'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1000, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
                     'SINGAPORE': -2000, 'UNITED STATES': 0, 'MEXICO': -5000, 'BRAZIL': -5500, 'LAS VEGAS': 4500, 'QATAR': 0, 'ABU DHABI': 0} 
-        NSTRAIGHTS = 5 #5
-        NCORNERS = 8 #12
+        NSTRAIGHTS = 6 #5
+        NCORNERS = 9 #12
 
                 
         if year == 2025:
@@ -6500,5 +6500,3 @@ def plot_weather_lines(session, grand_prix, year, session_type):
 
 if __name__ == "__main__":
     gui.run_gui()
-
-
