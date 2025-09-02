@@ -1741,7 +1741,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             try:
                 pos = statistics.mean(section)
                 if section[1] - section[0] < 150:
-                    ax[4].axvspan(section[0], section[1], color=color)
+                    #ax[4].axvspan(section[0], section[1], color=color)
                     continue  # ignora tratti troppo brevi
                 if time_straight > 0:
                     text = f' -{time_straight:.3f} '
