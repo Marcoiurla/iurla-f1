@@ -917,7 +917,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                     'SPAIN': -4000, 'CANADA': 5000, 'AUSTRIA': 0, 'SILVERSTONE': 1000, 'BELGIUM': -9000, 'HUNGARY': 2000, 'NETHERLANDS': 0,'MONZA': 2000,'AZERBAIJAN': -8000,
                     'SINGAPORE': -2000, 'UNITED STATES': 0, 'MEXICO': -5000, 'BRAZIL': -5500, 'LAS VEGAS': 4500, 'QATAR': 0, 'ABU DHABI': 0} 
         NSTRAIGHTS = 6 #5
-        NCORNERS = 9 #12
+        NCORNERS = 10 #12
 
                 
         if year == 2025:
