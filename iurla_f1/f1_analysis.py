@@ -28,7 +28,7 @@ from fastf1.core import Laps
 from scipy.interpolate import interp1d
 import streamlit as st
 import pandas as pd
-
+ 
 LIST_LENGTH = {'AUSTRALIA': 5278,'CHINA': 5451,'JAPAN': 5807,'BAHRAIN': 5412,'SAUDI ARABIA': 6174,'MIAMI': 5412,'IMOLA': 4909,'MONACO': 3337,
                'SPAIN': 4657,'CANADA': 4361,'AUSTRIA': 4318,'SILVERSTONE': 5891,'BELGIUM': 7004,'HUNGARY': 4381,'NETHERALANDS': 4259,'MONZA': 5793,
                'AZERBAIJAN': 6003,'SINGAPORE': 4940,'UNITED STATES': 5513,'MEXICO': 4304,'BRAZIL': 4309,'LAS VEGAS': 6201,'QATAR': 5419,'ABU DHABI': 5281}
@@ -6500,3 +6500,4 @@ def plot_weather_lines(session, grand_prix, year, session_type):
 
 if __name__ == "__main__":
     gui.run_gui()
+
