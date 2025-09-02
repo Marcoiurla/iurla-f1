@@ -30,7 +30,7 @@ import streamlit as st
 import pandas as pd
 
 LIST_LENGTH = {'AUSTRALIA': 5278,'CHINA': 5451,'JAPAN': 5807,'BAHRAIN': 5412,'SAUDI ARABIA': 6174,'MIAMI': 5412,'IMOLA': 4909,'MONACO': 3337,
-               'SPAIN': 4657,'CANADA': 4361,'AUSTRIA': 4318,'SILVERSTONE': 5891,'BELGIUM': 7004,'HUNGARY': 4381,'NETHERLANDS': 4259,'MONZA': 5793,
+               'SPAIN': 4657,'CANADA': 4361,'AUSTRIA': 4318,'SILVERSTONE': 5891,'BELGIUM': 7004,'HUNGARY': 4381,'NETHERALANDS': 4259,'MONZA': 5793,
                'AZERBAIJAN': 6003,'SINGAPORE': 4940,'UNITED STATES': 5513,'MEXICO': 4304,'BRAZIL': 4309,'LAS VEGAS': 6201,'QATAR': 5419,'ABU DHABI': 5281}
 
 def lighten_color(hex_color, percentage):
@@ -906,9 +906,11 @@ def plot_best_laps(session, grand_prix, year):
         return fig
     except:
         return None
+
+
 # Plot 2: Lap Time Comparison
 def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, session_type):
-    #try:
+    try:
         fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
 
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
@@ -1607,15 +1609,15 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                         min_speed = corner_speeds.loc[min_speed_idx]
                         min_distance = tel['Distance'].loc[min_speed_idx]
 
-                        distance_minus_200 = min_distance - 200
+                        distance_minus_200 = min_distance - 180
                         idx_minus_200 = (tel['Distance'] - distance_minus_200).abs().idxmin()
-                        distance_plus_200 = min_distance + 200
+                        distance_plus_200 = min_distance + 155
                         idx_plus_200 = (tel['Distance'] - distance_plus_200).abs().idxmin()
 
                         time = delta_time[idx_plus_200] - delta_time[idx_minus_200]
                         speed_by_driver2.append(corner_speeds.min())
                     else: continue
-                corners_new.append((min_distance-200,min_distance+200))
+                corners_new.append((min_distance-180,min_distance+155))
                 speeds_by_corner.append(speed_by_driver2)
                 corners_deltas.append(time)
             except:pass
@@ -1651,16 +1653,16 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
         for corner, speed_by_driver2 in zip(corners, speeds_by_corner):
             if (speed_by_driver2[0] + speed_by_driver2[1]) / 2 in corners_mean:
-                pos = corner[0]
+                pos = (corner[0]+corner[1])/2
                 sorted_data = sorted(zip(drivers, speed_by_driver2, colors), key=lambda x: x[1], reverse=True)
                 max_speed = sorted_data[0][1]  # Velocità massima
-                base_y = max_speed +20  # Altezza fissa per il primo valore
+                base_y = max_speed +10  # Altezza fissa per il primo valore
                 spacing = 14   # Distanza fissa tra le scritte
                 
                 for idx, (driver, driver_speed, color) in enumerate(sorted_data):
                     delta = max_speed - driver_speed
                     speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
-                    ax[0].text(pos - 60, base_y - (idx * spacing), speed_text, 
+                    ax[0].text(pos - 100, base_y - (idx * spacing), speed_text, 
                             fontsize=10, fontweight='semibold', color=color, 
                             verticalalignment='top', horizontalalignment='center')
 
@@ -1679,7 +1681,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                     color = colors[1]
 
                 #ax[0].axvspan(corner[0], corner[1], color=color, alpha=ALPHA)
-                ax[4].text(pos-120, min(delta_time)-0.03, text, fontsize=SIZE_GAP, fontweight= 'semibold', color=color, verticalalignment='top')
+                ax[4].text(pos-100, min(delta_time)-0.03, text, fontsize=SIZE_GAP, fontweight= 'semibold', color=color, verticalalignment='top')
                 '''ax[0].axvline(x=corner[0], linewidth=1, color='green', alpha = 1)
                 ax[0].axvline(x=corner[1], linewidth=1, color='green', alpha = 1)
                 ax[4].axvline(x=corner[0], linewidth=1, color='green', alpha = 1)
@@ -1705,8 +1707,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
             try:
                 start = used_corners[i][1]     # fine della curva i
                 end = used_corners[i + 1][0]   # inizio della curva i+1
-                if end - start < 150:
-                    continue  # ignora tratti troppo brevi
+                #if end - start < 150:
+                 #   continue  # ignora tratti troppo brevi
 
                 for tel in list_telemetry:
                     idx_start = (tel['Distance'] - start).abs().idxmin()
@@ -1738,6 +1740,9 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         for time_straight, section in zip(straight_deltas, straight_new):
             try:
                 pos = statistics.mean(section)
+                if section[1] - section[0] < 150:
+                    ax[4].axvspan(section[0], section[1], color=color)
+                    continue  # ignora tratti troppo brevi
                 if time_straight > 0:
                     text = f' -{time_straight:.3f} '
                     color = colors[0]
@@ -2375,8 +2380,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         fig.text(0.375, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
 
         return fig, comments_all
-    #except:
-        #return None
+    except:
+        return None
 
 # Plot 3: G force
 def plot_g_force(session, drivers, grand_prix, year):
@@ -6495,5 +6500,3 @@ def plot_weather_lines(session, grand_prix, year, session_type):
 
 if __name__ == "__main__":
     gui.run_gui()
-
-
