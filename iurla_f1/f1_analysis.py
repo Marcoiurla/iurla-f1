@@ -1625,46 +1625,54 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
         speeds_mean1= []
         for i in speeds_by_straight:
-            speeds_mean1.append((i[0]+i[1])/2)
+            try:
+                speeds_mean1.append((i[0]+i[1])/2)
+            except: pass
         speeds_mean1.sort(reverse=True)
         speeds_mean = speeds_mean1[:NSTRAIGHTS]
 
         corners_mean1=[]
         for x in speeds_by_corner:
-            corners_mean1.append((x[0]+x[1])/2)
+            try:
+                corners_mean1.append((x[0]+x[1])/2)
+            except: pass
         corners_mean1.sort()
         corners_mean = corners_mean1[:NCORNERS]
 
         for straight, speed_by_driver in zip(straights, speeds_by_straight):
-            if (speed_by_driver[0] + speed_by_driver[1]) / 2 in speeds_mean:
-                pos = straight[1]
-                sorted_data = sorted(zip(drivers, speed_by_driver, colors), key=lambda x: x[1], reverse=True)
-                max_speed = sorted_data[0][1] 
-                base_y = max_speed+16  
-                spacing = 14   
-                
-                for idx, (driver, driver_speed, color) in enumerate(sorted_data):
-                    delta = max_speed - driver_speed
-                    speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
-                    ax[0].text(pos + 65, base_y - (idx * spacing), speed_text, 
-                            fontsize=10, fontweight='semibold', color=color, 
-                            verticalalignment='top', horizontalalignment='center')
+            try:
+                if (speed_by_driver[0] + speed_by_driver[1]) / 2 in speeds_mean:
+                    pos = straight[1]
+                    sorted_data = sorted(zip(drivers, speed_by_driver, colors), key=lambda x: x[1], reverse=True)
+                    max_speed = sorted_data[0][1] 
+                    base_y = max_speed+16  
+                    spacing = 14   
+                    
+                    for idx, (driver, driver_speed, color) in enumerate(sorted_data):
+                        delta = max_speed - driver_speed
+                        speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
+                        ax[0].text(pos + 65, base_y - (idx * spacing), speed_text, 
+                                fontsize=10, fontweight='semibold', color=color, 
+                                verticalalignment='top', horizontalalignment='center')
+            except: pass
                     
 
         for corner, speed_by_driver2 in zip(corners, speeds_by_corner):
-            if (speed_by_driver2[0] + speed_by_driver2[1]) / 2 in corners_mean:
-                pos = (corner[0]+corner[1])/2
-                sorted_data = sorted(zip(drivers, speed_by_driver2, colors), key=lambda x: x[1], reverse=True)
-                max_speed = sorted_data[0][1]  # Velocità massima
-                base_y = max_speed +10  # Altezza fissa per il primo valore
-                spacing = 14   # Distanza fissa tra le scritte
-                
-                for idx, (driver, driver_speed, color) in enumerate(sorted_data):
-                    delta = max_speed - driver_speed
-                    speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
-                    ax[0].text(pos - 100, base_y - (idx * spacing), speed_text, 
-                            fontsize=10, fontweight='semibold', color=color, 
-                            verticalalignment='top', horizontalalignment='center')
+            try:
+                if (speed_by_driver2[0] + speed_by_driver2[1]) / 2 in corners_mean:
+                    pos = (corner[0]+corner[1])/2
+                    sorted_data = sorted(zip(drivers, speed_by_driver2, colors), key=lambda x: x[1], reverse=True)
+                    max_speed = sorted_data[0][1]  # Velocità massima
+                    base_y = max_speed +10  # Altezza fissa per il primo valore
+                    spacing = 14   # Distanza fissa tra le scritte
+                    
+                    for idx, (driver, driver_speed, color) in enumerate(sorted_data):
+                        delta = max_speed - driver_speed
+                        speed_text = "{:.0f}".format(driver_speed) if idx == 0 else ("+0" if delta == 0 else "-{:.0f}".format(delta))
+                        ax[0].text(pos - 100, base_y - (idx * spacing), speed_text, 
+                                fontsize=10, fontweight='semibold', color=color, 
+                                verticalalignment='top', horizontalalignment='center')
+            except: pass
 
             #ax[4].axvspan(straight[0], straight[1], color=color, alpha=0.2)
         prev_corner=(-100,-100)
@@ -1853,24 +1861,26 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
         threshold = 2.5
         def analyze_curves(curves, phrases_equal, phrases_diff, tipo):
-            if not curves:
-                print(f"⚠️ Nessuna curva {tipo} trovata nei dati.")
-                return
+            try:
+                if not curves:
+                    print(f"⚠️ Nessuna curva {tipo} trovata nei dati.")
+                    return
 
-            curves = np.array(curves)
-            mean_0 = curves[:, 0].mean()
-            mean_1 = curves[:, 1].mean()
-            diff = abs(mean_0 - mean_1)
+                curves = np.array(curves)
+                mean_0 = curves[:, 0].mean()
+                mean_1 = curves[:, 1].mean()
+                diff = abs(mean_0 - mean_1)
 
-            #print(f"📈 Curve {tipo}: media velocità - {drivers[0]} = {mean_0:.1f} km/h, {drivers[1]} = {mean_1:.1f} km/h")
-            results = []
-            if diff < threshold:
-                results.append("" + random.choice(phrases_equal))
-            else:
-                better = drivers[0] if mean_0 > mean_1 else drivers[1]
-                results.append("🏁 " + random.choice(phrases_diff).format(better))
-
+                #print(f"📈 Curve {tipo}: media velocità - {drivers[0]} = {mean_0:.1f} km/h, {drivers[1]} = {mean_1:.1f} km/h")
+                results = []
+                if diff < threshold:
+                    results.append("" + random.choice(phrases_equal))
+                else:
+                    better = drivers[0] if mean_0 > mean_1 else drivers[1]
+                    results.append("🏁 " + random.choice(phrases_diff).format(better))
+            except: pass
             return results
+            
 
         # Esecuzione
         comments_slow = analyze_curves(slow_curves, phrases_similar_low, phrases_better_low, "lente")
@@ -2257,32 +2267,33 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         threshold_kph = 5  # differenza minima
 
         comments_corner_speed = []
+        try:
+            for i, ((d1, d2), (start, end)) in enumerate(zip(speeds_by_corner, ranges)):
+                range_center = (start + end) / 2
 
-        for i, ((d1, d2), (start, end)) in enumerate(zip(speeds_by_corner, ranges)):
-            range_center = (start + end) / 2
+                # Trova la curva più vicina al centro del range
+                closest_corner = None
+                min_distance = float('inf')
+                for _, corner in circuit_info.corners.iterrows():
+                    dist = abs(corner['Distance'] - range_center)
+                    if dist < min_distance:
+                        min_distance = dist
+                        closest_corner = corner
 
-            # Trova la curva più vicina al centro del range
-            closest_corner = None
-            min_distance = float('inf')
-            for _, corner in circuit_info.corners.iterrows():
-                dist = abs(corner['Distance'] - range_center)
-                if dist < min_distance:
-                    min_distance = dist
-                    closest_corner = corner
+                curve_number = closest_corner['Number']
 
-            curve_number = closest_corner['Number']
+                diff = abs(d1 - d2)
+                if diff >= threshold_kph:
+                    if d1 > d2:
+                        faster_driver = drivers[0]
+                        faster_speed = d1
+                    else:
+                        faster_driver = drivers[1]
+                        faster_speed = d2
 
-            diff = abs(d1 - d2)
-            if diff >= threshold_kph:
-                if d1 > d2:
-                    faster_driver = drivers[0]
-                    faster_speed = d1
-                else:
-                    faster_driver = drivers[1]
-                    faster_speed = d2
-
-                sentence = random.choice(phrases_corner_speed).format(curve=curve_number, driver=faster_driver, diff=int(diff))
-                comments_corner_speed.append(sentence)
+                    sentence = random.choice(phrases_corner_speed).format(curve=curve_number, driver=faster_driver, diff=int(diff))
+                    comments_corner_speed.append(sentence)
+        except: pass
 
 
 
