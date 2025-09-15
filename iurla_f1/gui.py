@@ -93,12 +93,12 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
         if session:
             if 'Qualifying'.upper() in session_type or 'Shootout'.upper() in session_type:
                 #try:
-                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                            for comment in comments_all:
-                                st.markdown(f"{comment}")
+                fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
+                if fig is not None:
+                    show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
+                    with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+                        for comment in comments_all:
+                            st.markdown(f"{comment}")
                # except: pass
 
                 try:
@@ -1046,5 +1046,6 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
 
 
