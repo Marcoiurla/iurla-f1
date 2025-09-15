@@ -1861,6 +1861,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
         threshold = 2.5
         def analyze_curves(curves, phrases_equal, phrases_diff, tipo):
+            results = []
             try:
                 if not curves:
                     print(f"⚠️ Nessuna curva {tipo} trovata nei dati.")
@@ -1872,7 +1873,6 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
                 diff = abs(mean_0 - mean_1)
 
                 #print(f"📈 Curve {tipo}: media velocità - {drivers[0]} = {mean_0:.1f} km/h, {drivers[1]} = {mean_1:.1f} km/h")
-                results = []
                 if diff < threshold:
                     results.append("" + random.choice(phrases_equal))
                 else:
@@ -6511,4 +6511,5 @@ def plot_weather_lines(session, grand_prix, year, session_type):
 
 if __name__ == "__main__":
     gui.run_gui()
+
 
