@@ -910,7 +910,7 @@ def plot_best_laps(session, grand_prix, year):
 
 # Plot 2: Lap Time Comparison
 def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, session_type):
-    try:
+    #try:
         fastf1.plotting.setup_mpl(color_scheme='fastf1', misc_mpl_mods=False)
 
         LIST_LEFT = {'AUSTRALIA': 0, 'CHINA': -1000, 'JAPAN': -60000, 'BAHRAIN': -200, 'SAUDI ARABIA': 5000, 'MIAMI': -4500, 'IMOLA': -7000, 'MONACO': -6500, 
@@ -2391,8 +2391,8 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
         fig.text(0.375, 0.5, f'IURLA F1', fontsize=25, fontname='Verdana Pro', fontweight='bold', color='white', verticalalignment='center', ha='center', alpha=0.4)
 
         return fig, comments_all
-    except:
-        return None
+    #except:
+     #   return None
 
 # Plot 3: G force
 def plot_g_force(session, drivers, grand_prix, year):
@@ -6511,3 +6511,4 @@ def plot_weather_lines(session, grand_prix, year, session_type):
 
 if __name__ == "__main__":
     gui.run_gui()
+
