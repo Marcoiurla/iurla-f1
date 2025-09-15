@@ -2301,7 +2301,15 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
 
 
-
+        comments_slow = comments_slow or []
+        comments_fast = comments_fast or []
+        comments_straight = comments_straight or []
+        comments_traction = comments_traction or []
+        comments_braking = comments_braking or []
+        comments_brake_later = comments_brake_later or []
+        comments_throttle = comments_throttle or []
+        comments_corner_speed = comments_corner_speed or []
+  
         comments_all = comments_slow + comments_fast + comments_straight + comments_traction + comments_braking + comments_brake_later + comments_throttle + comments_corner_speed
 
 
@@ -6511,5 +6519,6 @@ def plot_weather_lines(session, grand_prix, year, session_type):
 
 if __name__ == "__main__":
     gui.run_gui()
+
 
 
