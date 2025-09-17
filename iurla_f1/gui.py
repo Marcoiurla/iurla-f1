@@ -13,7 +13,7 @@ if 'driver_cache' not in st.session_state:
 # HTML come stringa
 st.components.v1.html(
     '<meta name="google-site-verification" content="TbkkzI_jQN3My1TL-BitENQ_uXMNV2kiAmnRc2ePe5Q" />',
-    height=0  # altezza 0 così non occupa spazio visibile
+    height=-10  # altezza 0 così non occupa spazio visibile
 )
 
 
@@ -1053,6 +1053,7 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
 
 
 
