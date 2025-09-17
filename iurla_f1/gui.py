@@ -18,7 +18,7 @@ st.components.v1.html(
 st.markdown("""
     <style>
     iframe[title="st.components.v1.html"] {
-        height: 0px !important;
+        height: -10px !important;
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
@@ -1063,6 +1063,7 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
 
 
 
