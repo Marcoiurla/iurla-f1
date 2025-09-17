@@ -13,9 +13,19 @@ if 'driver_cache' not in st.session_state:
 # HTML come stringa
 st.components.v1.html(
     '<meta name="google-site-verification" content="TbkkzI_jQN3My1TL-BitENQ_uXMNV2kiAmnRc2ePe5Q" />',
-    height=-10  # altezza 0 così non occupa spazio visibile
+    height=0  # altezza 0 così non occupa spazio visibile
 )
-
+st.markdown("""
+    <style>
+    iframe[title="st.components.v1.html"] {
+        height: 0px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        display: block !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
 fastf1.Cache.enable_cache("cache")
 #@st.cache_data(show_spinner=False)
@@ -1053,6 +1063,7 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
 
 
 
