@@ -10,23 +10,6 @@ from fastf1._api import driver_info
 if 'driver_cache' not in st.session_state:
     st.session_state.driver_cache = {}
 
-# HTML come stringa
-st.components.v1.html(
-    '<meta name="google-site-verification" content="TbkkzI_jQN3My1TL-BitENQ_uXMNV2kiAmnRc2ePe5Q" />',
-    height=0  # altezza 0 così non occupa spazio visibile
-)
-st.markdown("""
-    <style>
-    iframe[title="st.components.v1.html"] {
-        height: -10px !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        display: block !important;
-    }
-    </style>
-    """, unsafe_allow_html=True)
-
 fastf1.Cache.enable_cache("cache")
 #@st.cache_data(show_spinner=False)
 def get_driver_abbreviations_fast(year, grand_prix, session_type):
@@ -1020,7 +1003,11 @@ def run_streamlit_app():
         except:
             st.error(f"**⚠️ ENTER ALL THE DATA.**")
 
-    
+# HTML come stringa
+st.components.v1.html(
+    '<meta name="google-site-verification" content="TbkkzI_jQN3My1TL-BitENQ_uXMNV2kiAmnRc2ePe5Q" />',
+    height=0  # altezza 0 così non occupa spazio visibile
+) 
 
 # Faster byte conversion
 def get_fig_bytes(_fig):
@@ -1063,6 +1050,8 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
+
 
 
 
