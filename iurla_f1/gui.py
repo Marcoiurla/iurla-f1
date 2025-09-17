@@ -10,6 +10,8 @@ from fastf1._api import driver_info
 if 'driver_cache' not in st.session_state:
     st.session_state.driver_cache = {}
 
+st.components.v1.html(<meta name="google-site-verification" content="TbkkzI_jQN3My1TL-BitENQ_uXMNV2kiAmnRc2ePe5Q" />)
+
 fastf1.Cache.enable_cache("cache")
 #@st.cache_data(show_spinner=False)
 def get_driver_abbreviations_fast(year, grand_prix, session_type):
@@ -1046,6 +1048,7 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
 
 
 
