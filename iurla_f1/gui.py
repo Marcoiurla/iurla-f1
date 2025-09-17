@@ -1003,12 +1003,6 @@ def run_streamlit_app():
         except:
             st.error(f"**⚠️ ENTER ALL THE DATA.**")
 
-# HTML come stringa
-st.components.v1.html(
-    '<meta name="google-site-verification" content="TbkkzI_jQN3My1TL-BitENQ_uXMNV2kiAmnRc2ePe5Q" />',
-    height=0  # altezza 0 così non occupa spazio visibile
-) 
-
 # Faster byte conversion
 def get_fig_bytes(_fig):
     buf = io.BytesIO()
@@ -1050,6 +1044,7 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
+
 
 
 
