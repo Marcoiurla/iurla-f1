@@ -419,10 +419,106 @@ def run_streamlit_app():
 
         with col1:
             st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">📆 SELECT YEAR</p>', unsafe_allow_html=True)
-            year = st.selectbox(".", ["2025"] + ["2024", "2023", "2022"], index=0, label_visibility="hidden") #, "2021", "2020", "2019", "2018" 
+            year = st.selectbox(".", ["2026"] + ["2025", "2024", "2023", "2022"], index=0, label_visibility="hidden") #, "2021", "2020", "2019", "2018" 
 
         if year:
             with col2:
+                if int(year) == 2025:
+                    gp_list = ["AUSTRALIA", "CHINA", "JAPAN", "BAHRAIN", "SAUDI ARABIA", "MIAMI", "CANADA",
+                                "MONACO", "SPAIN", "AUSTRIA", "SILVERSTONE", "BELGIUM", "HUNGARY",
+                                "NETHERLANDS", "MONZA", "MADRID", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
+                                "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
+                    gp_list2 = []
+                    for gp in gp_list[::-1]:
+                        event = fastf1.get_event(int(year), gp)
+                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
+                        now = datetime.now(timezone.utc)
+                        if now > gp_datetime:
+                            gp_list2.append(gp)
+                            
+                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
+                    grand_prix = st.selectbox(".", [""] + gp_list2, index=0, label_visibility="hidden")
+
+                    if grand_prix:
+                        event = fastf1.get_event(int(year), grand_prix)
+                        session_names = {'conventional': ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"],
+                                         'sprint': ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"]}
+
+                        # Determina il formato dell’evento
+                        if event.EventFormat == 'conventional':
+                            session_order = session_names['conventional']
+                        else:
+                            session_order = session_names['sprint']
+
+                        # Filtra solo sessioni già iniziate
+                        available_sessions = []
+                        for i in [5,4,3,2,1]:
+                            try:
+                                sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
+                                if now > sess_time:
+                                    available_sessions.append(session_order[i-1])
+                            except Exception:
+                                continue
+
+                        if not available_sessions:
+                            with col3:
+                                st.error(f"🚧 {grand_prix} GP **HAS NOT YET BEEN HELD**. Please try again after the first session.")
+                                return
+
+                        with col3:
+                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
+                            session_type = st.selectbox(".", [""] + available_sessions, index=0, label_visibility="hidden")
+                            
+                        if session_type:   
+                            try:
+                                #with st.spinner("⏳Loading drivers who partecipated..."):
+                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
+                                    if drivers:
+                                        with col4:
+                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
+                                            driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
+                                        with col5:
+                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
+                                            driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
+                                        
+                                        if session_type == 'RACE' or session_type == 'SPRINT':
+                                            with col4:
+                                                lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            with col5:
+                                                lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
+                                            
+                                            laps = [lap1,lap2]
+                                        else: 
+                                            laps = []
+    
+                                        with col6:
+                                            st.markdown("""
+                                                <style>
+                                                    .big-checkbox label {
+                                                        font-weight: 800;
+                                                        font-size: 25px;
+                                                    }
+                                                    .big-checkbox {
+                                                        margin-top: 25px;
+                                                    }
+                                                </style>
+                                                <div class="big-checkbox">
+                                            """, unsafe_allow_html=True)
+                                            st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
+                                            show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
+                                            st.markdown("</div>", unsafe_allow_html=True)
+                                            
+                                            with col3:
+                                                with st.spinner("⏳Loading session data..."):
+                                                    load_session_async(int(year), grand_prix, session_type)
+                                            
+                                        if driver1 and driver2:
+                                            driverss = [driver1, driver2]
+                                #load_session_async(int(year), grand_prix, session_type)
+                            except:
+                                st.error(f"⚠️ {grand_prix} GP **HAS NOT YET BEEN HELD**.")
+                                return
+                            
                 if int(year) == 2025:
                     gp_list = ["AUSTRALIA", "CHINA", "JAPAN", "BAHRAIN", "SAUDI ARABIA", "MIAMI", "IMOLA",
                                 "MONACO", "SPAIN", "CANADA", "AUSTRIA", "SILVERSTONE", "BELGIUM", "HUNGARY",
@@ -1044,15 +1140,4 @@ def show_fig_with_download(title, fig, filename):
 
 if __name__ == "__main__":
     run_streamlit_app()
-
-
-
-
-
-
-
-
-
-
-
 
