@@ -423,7 +423,7 @@ def run_streamlit_app():
 
         if year:
             with col2:
-                if int(year) == 2025:
+                if int(year) == 2026:
                     gp_list = ["AUSTRALIA", "CHINA", "JAPAN", "BAHRAIN", "SAUDI ARABIA", "MIAMI", "CANADA",
                                 "MONACO", "SPAIN", "AUSTRIA", "SILVERSTONE", "BELGIUM", "HUNGARY",
                                 "NETHERLANDS", "MONZA", "MADRID", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
