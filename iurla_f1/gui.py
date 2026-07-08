@@ -24,10 +24,10 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
     session = fastf1.get_session(year, grand_prix, session_type)
 
     session.load(
-            laps=False,
-            telemetry=False,
-            weather=False,
-            messages=False
+            #laps=False,
+            #telemetry=False,
+            #weather=False,
+            #messages=False
         )
 
     drivers= sorted(session.results["Abbreviation"].dropna().tolist())
@@ -87,8 +87,8 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
     with st.spinner("⏳Generating graphs..."):
         
         if key in st.session_state:
-            #session = st.session_state[key]
-            session=fastf1.get_session(year, grand_prix, session_type).load()
+            session = st.session_state[key]
+            
         else:
             st.warning("Session is still loading. Please wait a few seconds and try again.")
 
