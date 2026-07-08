@@ -108,7 +108,7 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
                         show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
                 #except: pass
 
-                if show_plots:
+                    if show_plots:
                     #try:
                         fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
                         if fig is not None:
