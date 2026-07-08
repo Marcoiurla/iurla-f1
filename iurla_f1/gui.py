@@ -87,7 +87,8 @@ def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, s
     with st.spinner("⏳Generating graphs..."):
         
         if key in st.session_state:
-            session = st.session_state[key]
+            #session = st.session_state[key]
+            session=fastf1.get_session(year, grand_prix, session_type).load()
         else:
             st.warning("Session is still loading. Please wait a few seconds and try again.")
 
