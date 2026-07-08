@@ -23,7 +23,7 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
     #try:
     session = fastf1.get_session(year, grand_prix, session_type)
 
-        session.load(
+    session.load(
             laps=False,
             telemetry=False,
             weather=False,
