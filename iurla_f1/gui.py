@@ -21,26 +21,26 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
         return cache[year][grand_prix][session_type]
 
     #try:
-        session = get_session(year, grand_prix, session_type)
-        session._load_session_info()  # carica solo info base come api_path
+    session = get_session(year, grand_prix, session_type)
+    session._load_session_info()  # carica solo info base come api_path
 
-        drv_info = driver_info(session.api_path)
+    drv_info = driver_info(session.api_path)
 
         # Estrai solo i piloti che hanno una Tla (abbreviazione)
-        drivers = [
+    drivers = [
             v['Tla'] for v in drv_info.values()
             if isinstance(v, dict) and 'Tla' in v
         ]
-        if drivers:
+    if drivers:
             # Inserisci nel cache
-            if year not in cache:
+        if year not in cache:
                 cache[year] = {}
-            if grand_prix not in cache[year]:
+        if grand_prix not in cache[year]:
                 cache[year][grand_prix] = {}
 
-            cache[year][grand_prix][session_type] = sorted(set(drivers))
+        cache[year][grand_prix][session_type] = sorted(set(drivers))
 
-            return cache[year][grand_prix][session_type]
+        return cache[year][grand_prix][session_type]
 
 
     #except Exception as e:
