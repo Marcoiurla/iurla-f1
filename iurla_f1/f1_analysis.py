@@ -1385,6 +1385,7 @@ def plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, year, se
 
         i=0
         for driver in drivers:
+            session = fastf1.get_session(year,grand_prix,session_type)
             laps = session.laps.pick_accurate()
             laps['RaceLapNumber'] = laps['LapNumber']
             #legend_tempo=str(driver)+' '+f'{YEARS[i]}'+'\n'
