@@ -470,7 +470,7 @@ def run_streamlit_app():
                             session_type = st.selectbox(".", [""] + available_sessions, index=0, label_visibility="hidden")
                             
                         if session_type:   
-                            try:
+                           # try:
                                 #with st.spinner("⏳Loading drivers who partecipated..."):
                                     drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
                                     if drivers:
@@ -515,9 +515,9 @@ def run_streamlit_app():
                                         if driver1 and driver2:
                                             driverss = [driver1, driver2]
                                 #load_session_async(int(year), grand_prix, session_type)
-                            except:
-                                st.error(f"⚠️ {grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
+                            #except:
+                             #   st.error(f"⚠️ {grand_prix} GP **HAS NOT YET BEEN HELD**.")
+                             #   return
                             
                 if int(year) == 2025:
                     gp_list = ["AUSTRALIA", "CHINA", "JAPAN", "BAHRAIN", "SAUDI ARABIA", "MIAMI", "IMOLA",
