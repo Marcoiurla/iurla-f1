@@ -1095,9 +1095,9 @@ def run_streamlit_app():
             submitted = st.form_submit_button("🏎️ START ANALYSIS", use_container_width=True)
         
     if submitted:
-        try:
+        #try:
             on_load_session(int(year), grand_prix, session_type, driver1, driver2, driverss, show_plots, laps)
-        except:
+        #except:
             st.error(f"**⚠️ ENTER ALL THE DATA.**")
 
 # Faster byte conversion
