@@ -24,10 +24,10 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
     session = fastf1.get_session(year, grand_prix, session_type)
 
     session.load(
-            #laps=False,
-            #telemetry=False,
-            #weather=False,
-            #messages=False
+            laps=True,
+            telemetry=False,
+            weather=False,
+            messages=False
         )
 
     drivers= sorted(session.results["Abbreviation"].dropna().tolist())
