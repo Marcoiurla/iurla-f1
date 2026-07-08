@@ -20,7 +20,7 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
     if year in cache and grand_prix in cache[year] and session_type in cache[year][grand_prix]:
         return cache[year][grand_prix][session_type]
 
-    try:
+    #try:
         session = get_session(year, grand_prix, session_type)
         session._load_session_info()  # carica solo info base come api_path
 
@@ -43,9 +43,9 @@ def get_driver_abbreviations_fast(year, grand_prix, session_type):
             return cache[year][grand_prix][session_type]
 
 
-    except Exception as e:
-        st.error(f"⚠️ {e}")
-        return []
+    #except Exception as e:
+     #   st.error(f"⚠️ {e}")
+      #  return []
 
 import threading
 
