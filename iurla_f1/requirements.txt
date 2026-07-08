@@ -1,5 +1,5 @@
 streamlit
-fastf1==3.7.3
+fastf1
 matplotlib
 seaborn
 plotly
