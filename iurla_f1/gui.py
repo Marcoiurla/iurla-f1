@@ -1,324 +1,288 @@
-import streamlit as st
-import f1_analysis
-import fastf1
-import io
 import base64
+import io
+import logging
+import os
+import sys
+import threading
 from datetime import datetime, timezone
 
-from fastf1 import get_session
-from fastf1._api import driver_info
-if 'driver_cache' not in st.session_state:
-    st.session_state.driver_cache = {}
+import fastf1
+import matplotlib.pyplot as plt
+import pandas as pd
+import streamlit as st
 
-fastf1.Cache.enable_cache("cache")
-#@st.cache_data(show_spinner=False)
-def get_driver_abbreviations_fast(year, grand_prix, session_type):
-    # Accesso abbreviato al cache
-    cache = st.session_state.driver_cache
+import f1_analysis
 
-    # Check se già in cache
-    if year in cache and grand_prix in cache[year] and session_type in cache[year][grand_prix]:
-        return cache[year][grand_prix][session_type]
+logger = logging.getLogger("iurla_f1")
 
-    #try:
-    session = fastf1.get_session(year, grand_prix, session_type)
+FIRST_YEAR = 2022
+CACHE_DIR = os.environ.get("FASTF1_CACHE", "cache")
 
-    session.load(
-            laps=False,
-            telemetry=False,
-            weather=False,
-            messages=False
-        )
+# Event names of the FastF1 schedule -> names used in the app and in f1_analysis
+GP_LABELS = {
+    "Emilia Romagna Grand Prix": "IMOLA",
+    "British Grand Prix": "SILVERSTONE",
+    "Italian Grand Prix": "MONZA",
+    "São Paulo Grand Prix": "BRAZIL",
+    "Mexico City Grand Prix": "MEXICO",
+    "Australian Grand Prix": "AUSTRALIA",
+    "Chinese Grand Prix": "CHINA",
+    "Japanese Grand Prix": "JAPAN",
+    "Saudi Arabian Grand Prix": "SAUDI ARABIA",
+    "Canadian Grand Prix": "CANADA",
+    "Austrian Grand Prix": "AUSTRIA",
+    "Belgian Grand Prix": "BELGIUM",
+    "Hungarian Grand Prix": "HUNGARY",
+    "Dutch Grand Prix": "NETHERLANDS",
+    "French Grand Prix": "FRANCE",
+    "Spanish Grand Prix": "SPAIN",
+}
 
-    drivers= sorted(session.results["Abbreviation"].dropna().tolist())
-
-    if drivers:
-            # Inserisci nel cache
-        if year not in cache:
-                cache[year] = {}
-        if grand_prix not in cache[year]:
-                cache[year][grand_prix] = {}
-
-        cache[year][grand_prix][session_type] = sorted(set(drivers))
-
-        return cache[year][grand_prix][session_type]
+SESSION_LABELS = {
+    "Practice 1": "FP1",
+    "Practice 2": "FP2",
+    "Practice 3": "FP3",
+    "Sprint Shootout": "SHOOTOUT",
+}
 
 
-    #except Exception as e:
-     #   st.error(f"⚠️ {e}")
-      #  return []
+class SessionDataUnavailable(Exception):
+    """The session exists, but its timing data could not be downloaded."""
 
-import threading
 
-#@st.cache_resource(show_spinner=False)
-def load_session_async(year, grand_prix, session_type):
-    key = f"{year}_{grand_prix}_{session_type}"
-    if key not in st.session_state:
-        try:
-            session = fastf1.get_session(year, grand_prix, session_type)
-            session.load()
-            st.session_state[key] = session
-        except Exception as e:
-            st.session_state[key] = None
-            st.error(f"⚠️ Error loading session: {e}")
+# --------------------------------------------------------------------------- setup
 
-# Funzione per caricare e memorizzare la sessione se non già caricata
-def get_cached_session(year, grand_prix, session_type):
-        key = f"{year}_{grand_prix}_{session_type}"
-        if key not in st.session_state:
-            try:
-                session = fastf1.get_session(year, grand_prix, session_type)
-                session.load()
-                st.session_state[key] = session
-            except Exception as e:
-                st.error(f"⚠️ Error loading session: {e}")
-                return 
-        return st.session_state[key]
+@st.cache_resource(show_spinner=False)
+def setup_fastf1():
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    fastf1.Cache.configure(cache_dir=CACHE_DIR)
+    # Without credentials FastF1 would ask for them in the server's terminal and block the app
+    sys.stdin = io.StringIO()
+    return True
 
-#@st.cache_data
-def on_load_session(year, grand_prix, session_type, driver1, driver2, drivers, show_plots, laps):
 
-    if not driver1 or not driver2:
-        st.error("⚠️ Please enter both driver names.")
-        return
-    
-    # Show loading spinner while loading the session and generating plots
-    key = f"{year}_{grand_prix}_{session_type}"
-    with st.spinner("⏳Generating graphs..."):
-        
-        if key in st.session_state:
-            session = st.session_state[key]
-            
+@st.cache_resource(show_spinner=False)
+def plot_lock():
+    # pyplot is not thread-safe and Streamlit runs every visitor in a separate thread
+    return threading.Lock()
+
+
+def read_secret(name):
+    value = os.environ.get(name)
+    if value:
+        return value
+    try:
+        return st.secrets.get(name)
+    except Exception:  # no secrets.toml file
+        return None
+
+
+@st.cache_resource(show_spinner=False, ttl=6 * 3600)
+def sign_in():
+    """Sign in to F1 TV once. Return None if it worked, otherwise the reason."""
+    from fastf1.exceptions import F1AuthError
+    from fastf1.internals.f1account import get_token, token_manager
+
+    stored = token_manager.get_stored()
+    if stored is not None and stored.is_valid():
+        return None
+
+    username, password = read_secret("F1_USERNAME"), read_secret("F1_PASSWORD")
+    if not username or not password:
+        return "F1 TV credentials are not configured"
+
+    os.environ["F1_USERNAME"], os.environ["F1_PASSWORD"] = username, password
+    try:
+        get_token()
+        return None
+    except F1AuthError as e:
+        # FastF1 would retry the sign-in for every file: avoid locking the account
+        os.environ.pop("F1_USERNAME", None)
+        os.environ.pop("F1_PASSWORD", None)
+        logger.error("F1 TV sign-in failed: %s", e)
+        return "F1 TV sign-in failed"
+
+
+# --------------------------------------------------------------------------- data
+
+def session_label(name):
+    return SESSION_LABELS.get(name, name.upper())
+
+
+def gp_label(event):
+    if event["EventName"] == "Spanish Grand Prix" and event["Location"] == "Madrid":
+        return "MADRID"
+    return GP_LABELS.get(event["EventName"],
+                         event["EventName"].replace(" Grand Prix", "").upper())
+
+
+def has_started(date):
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    return not pd.isna(date) and date < now
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def load_events(year):
+    """Events that have already started, latest first: {label: (round, [session names])}"""
+    events = {}
+    schedule = fastf1.get_event_schedule(year, include_testing=False)
+    for _, event in schedule.iloc[::-1].iterrows():
+        sessions = [event[f"Session{i}"] for i in range(5, 0, -1)
+                    if has_started(event[f"Session{i}DateUtc"])]
+        if sessions:
+            events[gp_label(event)] = (int(event["RoundNumber"]), sessions)
+    return events
+
+
+# A session takes hundreds of MB: keep only a few of them, shared between all the visitors
+@st.cache_resource(show_spinner=False, max_entries=3, ttl=6 * 3600)
+def load_session(year, round_number, session_name):
+    session = fastf1.get_session(year, round_number, session_name)
+    session.load()
+    try:
+        empty = session.laps.empty
+    except fastf1.exceptions.DataNotLoadedError:
+        empty = True
+    if empty:
+        # an exception is not cached, so the next attempt downloads the data again
+        raise SessionDataUnavailable(f"{year} {round_number} {session_name}")
+    return session
+
+
+# --------------------------------------------------------------------------- charts
+
+def get_fig_bytes(fig):
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", bbox_inches="tight")
+    return buf.getvalue()
+
+
+def show_fig_with_download(title, fig, filename):
+    fig_bytes = get_fig_bytes(fig)
+    plt.close(fig)
+    b64 = base64.b64encode(fig_bytes).decode()
+
+    _, col, _ = st.columns([1, 5.5, 1])
+    with col:
+        st.markdown(f"""
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 36px; margin-bottom: 6px;">
+                <h3 style="margin: 0; font-weight: 700; letter-spacing: 0.8px;">{title.upper()}</h3>
+                <a href="data:image/png;base64,{b64}" download="{filename}.png"
+                style="
+                    background-color: black;
+                    padding: 4px 12px;
+                    border: 0.5px solid #666666;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: white;
+                " title="DOWNLOAD CHART">
+                    ⬇️ SAVE CHART
+                </a>
+            </div>
+        """, unsafe_allow_html=True)
+        st.image(fig_bytes)
+
+
+def show_telemetry_comments(comments):
+    with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
+        for comment in comments:
+            st.markdown(f"{comment}")
+
+
+def show_race_comments(comments):
+    with st.expander("🧠 AI RACE ANALYSIS", expanded=False):
+        for stint in comments:
+            for i, comment in enumerate(stint):
+                if comment != "":
+                    st.markdown(f"- {comment}" if i == 0 else f"  {comment}")
+
+
+def show_chart(title, filename, function, *args, show_comments=None, draws_itself=False):
+    """Draw one chart. A chart that fails is reported and does not stop the others."""
+    try:
+        with plot_lock():
+            result = function(*args)
+            fig, comments = result if isinstance(result, tuple) else (result, None)
+            if fig is not None:
+                show_fig_with_download(title, fig, filename)
+        if fig is not None:
+            if comments and show_comments:
+                show_comments(comments)
+            return True
+    except Exception:
+        logger.exception("Chart failed: %s", title)
+        plt.close("all")
+    if not draws_itself:
+        st.warning(f"⚠️ **{title}** is not available for this session.")
+    return False
+
+
+def on_load_session(session, year, gp, session_type, driver1, driver2, show_plots, laps):
+    a = f1_analysis
+    drivers = [driver1, driver2]
+    pair = f"{driver1}-{driver2}"
+    is_race = session_type in ("RACE", "SPRINT")
+    is_practice = session_type.startswith("FP")
+
+    def telemetry_comparison():
+        show_chart("📈 TELEMETRY COMPARISON - FASTEST LAP", f"TELEMETRY_COMPARISON_{pair}_{session_type}",
+                   a.plot_lap_comparison, session, driver1, driver2, drivers, gp, year, session_type,
+                   show_comments=show_telemetry_comments)
+
+    if is_race:
+        # this one is an interactive chart that the function draws by itself
+        show_chart(f"📉 RACE PACE {pair} OVERVIEW", f"RACE_PACE_{pair}_{session_type}",
+                   a.plot_stint_comparison2, session, drivers, gp, year, draws_itself=True)
+        show_chart(f"📉 RACE PACE {pair} GRAPH", f"RACE_PACE_{pair}_{session_type}",
+                   a.plot_stint_comparison, session, drivers, gp, year, show_comments=show_race_comments)
+        if "FASTEST LAP" in laps:
+            telemetry_comparison()
+        elif all(laps):
+            lap1, lap2 = laps
+            show_chart(f"📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}",
+                       f"TELEMETRY_COMPARISON_{pair}_L{lap1}-L{lap2}_{session_type}",
+                       a.plot_lap_comparison_race, session, driver1, driver2, drivers, gp, year,
+                       session_type, [lap1, lap2])
+    else:
+        telemetry_comparison()
+        show_chart("🏁 MINI-SECTOR DOMINANCE MAP", f"TRACK_DOMINANCE_{pair}_{session_type}",
+                   a.plot_track_dominance, session, driver1, driver2, gp, year, session_type)
+
+    if show_plots:
+        if is_race:
+            show_chart("🔍 LAP TIME DISTRIBUTION - TOP 10", f"LAP_TIME_DISTRIBUTION_{session_type}",
+                       a.plot_lap_time_distribution, session, gp, year)
+            show_chart("📊 MEAN RACE PACE - TOP 10", f"MEAN_RACE_PACE_{session_type}",
+                       a.plot_race_pace_top10, session, gp, year)
+            show_chart("💨 TOP SPEED CHART", f"TOP_SPEED_{session_type}",
+                       a.plot_top_speeds, session, gp, year)
         else:
-            st.warning("Session is still loading. Please wait a few seconds and try again.")
+            show_chart("🌀 G-FORCE INSIGHTS", f"G-FORCE_{pair}_{session_type}",
+                       a.plot_g_force, session, drivers, gp, year)
+            if is_practice:
+                show_chart(f"📉 RACE PACE {pair} OVERVIEW", f"RACE_PACE_{pair}_{session_type}",
+                           a.plot_fp_race_pace, session, drivers, gp, year, session_type)
+            show_chart("📊 BEST LAP DELTA", f"BEST_LAP_DELTA_{session_type}",
+                       a.plot_best_laps, session, gp, year)
+            show_chart("🔍 IDEAL LAP TIME - THEORETICAL BEST", f"IDEAL_LAP_TIME_{session_type}",
+                       a.plot_ideal_lap, session, gp, year)
+            show_chart("⏱️ BEST SECTORS - DRIVER BY DRIVER", f"BEST_SECTORS_{session_type}",
+                       a.plot_best_sectors, session, gp, year)
+            show_chart("💨 TOP SPEED CHART", f"TOP_SPEED_{session_type}",
+                       a.plot_top_speeds, session, gp, year)
+            show_chart("⚙️ AERO + POWER UNIT EFFICIENCY", f"EFFICIENCY_{session_type}",
+                       a.plot_efficiency, session, gp, year)
+        show_chart("☀️ TREND TEMPERATURE", f"TREND_TEMPERATURE_{session_type}",
+                   a.plot_weather_lines, session, gp, year, session_type)
 
-        if session:
-            if 'Qualifying'.upper() in session_type or 'Shootout'.upper() in session_type:
-                #try:
-                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                            for comment in comments_all:
-                                st.markdown(f"{comment}")
-                #except: pass
+    st.success("✅ ANALYSIS COMPLETED — READY TO RACE! 🏎️🔥")
 
-                #try:
-                    fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
-                #except: pass
 
-                    if show_plots:
-                    #try:
-                        fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('🌀 G-FORCE INSIGHTS', fig, f'G-FORCE_{driver1}-{driver2}_{session_type}')
-                    #except: pass
-                    #try:
-                        fig = f1_analysis.plot_best_laps(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('📊 BEST LAP DELTA', fig, f'BEST_LAP_DELTA_{session_type}')
-                   # except: pass
-                    #try:
-                        fig = f1_analysis.plot_ideal_lap(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('🔍 IDEAL LAP TIME - THEORETICAL BEST', fig, f'IDEAL_LAP_TIME_{session_type}')
-                    #except: pass
-                    #try:
-                        fig = f1_analysis.plot_best_sectors(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('⏱️ BEST SECTORS - DRIVER BY DRIVER', fig, f'BEST_SECTORS_{session_type}')
-                    #except: pass
-                    #try:
-                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-                   # except: pass
-                    #try:
-                        fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')
-                    #except: pass
-                    #try:
-                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-                    #except: pass
-            elif "Race".upper() in session_type:
-                try:
-                    fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                except: pass
-                try:
-                    fig, comments_stint = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} GRAPH', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                        with st.expander("🧠 AI RACE ANALYSIS", expanded=False):
-                                for stint in comments_stint:
-                                    for comment in stint:
-                                        if comment != "":
-                                            if comment == stint[0]:
-                                                st.markdown(f"- {comment}")
-                                            else:
-                                                st.markdown(f"  {comment}")
-                except: pass
-                try:
-                    if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
-                        fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                            with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                                for comment in comments_all:
-                                    st.markdown(f"{comment}")
-                    elif laps [0] == "" or laps[1] == "":
-                        pass
-                    else:
-                        lap1 = int(laps[0])
-                        lap2 = int(laps[1])
-                        laps = [lap1,lap2]
-                        fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
-                        if fig is not None:
-                            show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
-                except: pass
-                if show_plots:
-                    try:
-                        fig = f1_analysis.plot_lap_time_distribution(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('🔍 LAP TIME DISTRIBUTION - TOP 10', fig, f'LAP_TIME_DISTRIBUTION_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_race_pace_top10(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('📊 MEAN RACE PACE - TOP 10', fig, f'MEAN_RACE_PACE_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-                    except: pass
-            elif session_type == "Sprint".upper():
-                try:
-                    fig = f1_analysis.plot_stint_comparison2(session, [driver1, driver2], grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                except: pass
-                try:
-                    if laps[0] == 'FASTEST LAP' or laps[1] == 'FASTEST LAP':
-                        fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                            with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                                for comment in comments_all:
-                                    st.markdown(f"{comment}")
-                    elif laps [0] == "" or laps[1] == "":
-                        pass
-                    else:
-                        lap1 = int(laps[0])
-                        lap2 = int(laps[1])
-                        laps = [lap1,lap2]
-                        fig = f1_analysis.plot_lap_comparison_race(session, driver1, driver2, drivers, grand_prix, int(year), session_type, laps)
-                        if fig is not None:
-                            show_fig_with_download(f'📈 TELEMETRY COMPARISON - LAPS {lap1}-{lap2}', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_L{lap1}-L{lap2}_{session_type}')
-                except: pass
-                try:
-                    fig = f1_analysis.plot_stint_comparison(session, [driver1, driver2], grand_prix, int(year))
-                    if fig is not None:
-                        show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} GRAPH', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                except: pass
-                if show_plots:
-                    try:
-                        fig = f1_analysis.plot_lap_time_distribution(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('🔍 LAP TIME DISTRIBUTION - TOP 10', fig, f'LAP_TIME_DISTRIBUTION_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_race_pace_top10(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('📊 MEAN RACE PACE - TOP 10', fig, f'MEAN_RACE_PACE_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-                    except: pass
-            elif session_type in ["FP1", "FP2", "FP3"]:
-                try:
-                    fig, comments_all = f1_analysis.plot_lap_comparison(session, driver1, driver2, drivers, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('📈 TELEMETRY COMPARISON - FASTEST LAP', fig, f'TELEMETRY_COMPARISON_{driver1}-{driver2}_{session_type}')
-                        with st.expander("🧠 AI TELEMETRY ANALYSIS", expanded=False):
-                            for comment in comments_all:
-                                st.markdown(f"{comment}")
-                except: pass
-                try:
-                    fig = f1_analysis.plot_track_dominance(session, driver1, driver2, grand_prix, int(year), session_type)
-                    if fig is not None:
-                        show_fig_with_download('🏁 MINI-SECTOR DOMINANCE MAP', fig, f'TRACK_DOMINANCE_{driver1}-{driver2}_{session_type}')
-                except: pass
-                if show_plots:
-                    try:
-                        fig = f1_analysis.plot_g_force(session, drivers, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('🌀 G-FORCE INSIGHTS', fig, f'G-FORCE_{driver1}-{driver2}_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_fp_race_pace(session, [driver1, driver2], grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download(f'📉 RACE PACE {driver1}-{driver2} OVERVIEW', fig, f'RACE_PACE_{driver1}-{driver2}_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_best_laps(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('📊 BEST LAP DELTA', fig, f'BEST_LAP_DELTA_{session_type}')  
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_ideal_lap(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('🔍 IDEAL LAP TIME - THEORETICAL BEST', fig, f'IDEAL_LAP_TIME_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_best_sectors(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('⏱️ BEST SECTORS - DRIVER BY DRIVER', fig, f'BEST_SECTORS_{session_type}')  
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_top_speeds(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('💨 TOP SPEED CHART', fig, f'TOP_SPEED_{session_type}')
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_efficiency(session, grand_prix, int(year))
-                        if fig is not None:
-                            show_fig_with_download('⚙️ AERO + POWER UNIT EFFICIENCY', fig, f'EFFICIENCY_{session_type}')  
-                    except: pass
-                    try:
-                        fig = f1_analysis.plot_weather_lines(session, grand_prix, int(year), session_type)
-                        if fig is not None:
-                            show_fig_with_download('☀️ TREND TEMPERATURE', fig, f'TREND_TEMPERATURE_{session_type}')
-                    except: pass
-                
-                
+# --------------------------------------------------------------------------- page
 
-        st.success("✅ ANALYSIS COMPLETED — READY TO RACE! 🏎️🔥")
-
-# Start Streamlit App
-def run_streamlit_app():
-    st.set_page_config(page_title="IURLA F1", layout="wide", page_icon="🏁")
-    
-    #🏎️
-    # Sidebar for How to Use
+def show_sidebar():
     with st.sidebar:
         st.header("🧭 QUICK GUIDE")
         st.markdown(
@@ -331,815 +295,106 @@ def run_streamlit_app():
         st.markdown("---")
         st.markdown("📬 Reach me out: **iurlandino.marco@gmail.com**", unsafe_allow_html=True)
         st.markdown(
-        """
-        <div style="display: flex; gap: 20px; align-items: center;">
-            <a href="https://www.linkedin.com/in/marco-iurlandino-973964264/" target="_blank">
-                <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn" width="35">
-            </a>
-            <a href="https://www.buymeacoffee.com/quantumf1" target="_blank">
-                <img src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg" alt="Buy Me a Coffee" width="28">
-            </a>
-            <a href="https://www.instagram.com/marco_iurla/" target="_blank">
-                <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="35">
-            </a>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <a href="https://www.linkedin.com/in/marco-iurlandino-973964264/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" alt="LinkedIn" width="35">
+                </a>
+                <a href="https://www.buymeacoffee.com/quantumf1" target="_blank">
+                    <img src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg" alt="Buy Me a Coffee" width="28">
+                </a>
+                <a href="https://www.instagram.com/marco_iurla/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram" width="35">
+                </a>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
-
-    # Main title
+def show_header():
     st.markdown(
         """
         <style>
-            body {
-                background-color: #2e2e2e;
-                color: #fff;
-            }
-            .title {
-                font-size: 42px;
-                font-weight: 800;
-                color: #FF4B4B;
-                margin-bottom: 5px;
-            }
-            .subtitle {
-                font-size: 20px;
-                font-style: italic;
-                
-                margin-bottom: 18px;
-            }
-            .details{
-                font-size: 35px;
-                font-weight: 650;
-                color: #dbd9d9;
-                margin-bottom: 5px;
-            }
-            .stSelectbox>div>div {
-                font-size: 16px;
-                font-weight: 600;
-                border-radius: 10px;
-                padding: 1px;
-            }
-            .stCheckbox>div>div {
-                font-weight: bold;
-                font-size: 16px;
-                color: #fff;
-                margin-top: 8px; /* Aggiunta per spostare il checkbox verso il basso */
-            }
-            hr {
-                margin-top: 10px;
-                margin-bottom: 10px;
-            }
-            .stFormButton>button {
-            background-color: #FF4B4B;
-            color: #fff;
-            font-size: 16px;
-            font-weight: bold;
-            padding: 10px;
-            border-radius: 8px;
-            width: 100%;
-        }
-        .stFormButton>button:hover {
-            background-color: #FF2A2A;
-        }
-        
+            .title { font-size: 42px; font-weight: 800; color: #FF4B4B; margin-bottom: 5px; }
+            .subtitle { font-size: 20px; font-style: italic; margin-bottom: 18px; }
+            .stSelectbox label p { font-size: 17px; font-weight: 600; }
+            .stSelectbox>div>div { font-size: 16px; font-weight: 600; border-radius: 10px; padding: 1px; }
+            hr { margin-top: 10px; margin-bottom: 10px; }
+            .stButton>button { background-color: #FF4B4B; color: #fff; font-size: 16px; font-weight: bold;
+                               padding: 10px; border-radius: 8px; }
+            .stButton>button:hover { background-color: #FF2A2A; color: #fff; }
         </style>
         <div class="title">🏁 IURLA F1® — Race Data Explorer</div>
         <div class="subtitle">Think like a Performance Engineer, guided by a unique AI AGENT — decode F1 telemetry, uncover insights, and capture every driving finesse with exportable HD graphs!</div>
         <hr>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
 
 
-    # Centered form layout
-    #st.markdown('<div class="details">SELECT SESSION DETAILS</div>', unsafe_allow_html=True)
-    t = True
-    if t:
-        col1, col2, col3, col4, col5, col6 = st.columns([0.5, 0.5, 0.5, 0.4, 0.4, 0.6])
+def run_streamlit_app():
+    st.set_page_config(page_title="IURLA F1", layout="wide", page_icon="🏁")
+    setup_fastf1()
+    show_sidebar()
+    show_header()
 
-        with col1:
-            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">📆 SELECT YEAR</p>', unsafe_allow_html=True)
-            year = st.selectbox(".", ["2026"] + ["2025", "2024", "2023", "2022"], index=0, label_visibility="hidden") #, "2021", "2020", "2019", "2018" 
+    col1, col2, col3, col4, col5, col6 = st.columns([0.5, 0.5, 0.5, 0.4, 0.4, 0.6])
 
-        if year:
-            with col2:
-                if int(year) == 2026:
-                    gp_list = ["AUSTRALIA", "CHINA", "JAPAN", "BAHRAIN", "SAUDI ARABIA", "MIAMI", "CANADA",
-                                "MONACO", "BARCELONA", "AUSTRIA", "SILVERSTONE", "BELGIUM", "HUNGARY",
-                                "NETHERLANDS", "MONZA", "MADRID", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
-                                "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
-                    gp_list2 = []
-                    for gp in gp_list[::-1]:
-                        event = fastf1.get_event(int(year), gp)
-                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
-                        now = datetime.now(timezone.utc)
-                        if now > gp_datetime:
-                            gp_list2.append(gp)
-                            
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list2, index=0, label_visibility="hidden")
+    current_year = datetime.now(timezone.utc).year
+    year = col1.selectbox("📆 SELECT YEAR", list(range(current_year, FIRST_YEAR - 1, -1)))
 
-                    if grand_prix:
-                        event = fastf1.get_event(int(year), grand_prix)
-                        session_names = {'conventional': ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"],
-                                         'sprint': ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"]}
+    try:
+        events = load_events(year)
+    except Exception:
+        logger.exception("Schedule %s not available", year)
+        st.error(f"⚠️ The {year} calendar is not available right now. Please try again later.")
+        return
+    if not events:
+        st.info(f"🚧 The {year} season has not started yet. Please select another year.")
+        return
 
-                        # Determina il formato dell’evento
-                        if event.EventFormat == 'conventional':
-                            session_order = session_names['conventional']
-                        else:
-                            session_order = session_names['sprint']
+    gp = col2.selectbox("🌍 SELECT GP", [""] + list(events))
+    if not gp:
+        return
+    round_number, session_names = events[gp]
+    names = {session_label(name): name for name in session_names}
+    session_type = col3.selectbox("🕒 SELECT SESSION", [""] + list(names))
+    if not session_type:
+        return
 
-                        # Filtra solo sessioni già iniziate
-                        available_sessions = []
-                        for i in [5,4,3,2,1]:
-                            try:
-                                sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
-                                if now > sess_time:
-                                    available_sessions.append(session_order[i-1])
-                            except Exception:
-                                continue
+    sign_in_error = sign_in()
+    try:
+        with col3, st.spinner("⏳Loading session data..."):
+            session = load_session(year, round_number, names[session_type])
+    except Exception as e:
+        logger.error("Session not loaded: %s: %s", type(e).__name__, e)
+        reason = (f" ({sign_in_error}: Formula 1 now requires an F1 TV subscription to download timing data.)"
+                  if sign_in_error else " It may not have been published yet: please try again later.")
+        st.error(f"⚠️ The data of {gp} {year} - {session_type} is not available.{reason}")
+        return
 
-                        if not available_sessions:
-                            with col3:
-                                st.error(f"🚧 {grand_prix} GP **HAS NOT YET BEEN HELD**. Please try again after the first session.")
-                                return
+    with_laps = set(session.laps["Driver"].dropna().unique())
+    drivers = sorted(with_laps)
+    driver1 = col4.selectbox("👤 DRIVER 1", [""] + drivers)
+    driver2 = col5.selectbox("👤 DRIVER 2", [""] + drivers)
 
-                        with col3:
-                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                            session_type = st.selectbox(".", [""] + available_sessions, index=0, label_visibility="hidden")
-                            
-                        if session_type:   
-                           # try:
-                                #with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    if drivers:
-                                        with col4:
-                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                            driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                        with col5:
-                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                            driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-                                        
-                                        if session_type == 'RACE' or session_type == 'SPRINT':
-                                            with col4:
-                                                lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                            with col5:
-                                                lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                            
-                                            laps = [lap1,lap2]
-                                        else: 
-                                            laps = []
-    
-                                        with col6:
-                                            st.markdown("""
-                                                <style>
-                                                    .big-checkbox label {
-                                                        font-weight: 800;
-                                                        font-size: 25px;
-                                                    }
-                                                    .big-checkbox {
-                                                        margin-top: 25px;
-                                                    }
-                                                </style>
-                                                <div class="big-checkbox">
-                                            """, unsafe_allow_html=True)
-                                            st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                            show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                            st.markdown("</div>", unsafe_allow_html=True)
-                                            
-                                            with col3:
-                                                with st.spinner("⏳Loading session data..."):
-                                                    load_session_async(int(year), grand_prix, session_type)
-                                            
-                                        if driver1 and driver2:
-                                            driverss = [driver1, driver2]
-                                #load_session_async(int(year), grand_prix, session_type)
-                            #except:
-                             #   st.error(f"⚠️ {grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                             #   return
-                            
-                if int(year) == 2025:
-                    gp_list = ["AUSTRALIA", "CHINA", "JAPAN", "BAHRAIN", "SAUDI ARABIA", "MIAMI", "IMOLA",
-                                "MONACO", "SPAIN", "CANADA", "AUSTRIA", "SILVERSTONE", "BELGIUM", "HUNGARY",
-                                "NETHERLANDS", "MONZA", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
-                                "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
-                    gp_list2 = []
-                    for gp in gp_list[::-1]:
-                        event = fastf1.get_event(int(year), gp)
-                        gp_datetime = event['Session1DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
-                        now = datetime.now(timezone.utc)
-                        if now > gp_datetime:
-                            gp_list2.append(gp)
-                            
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list2, index=0, label_visibility="hidden")
+    laps = []
+    if session_type in ("RACE", "SPRINT"):
+        options = ["", "FASTEST LAP"] + list(range(1, int(session.laps["LapNumber"].max()) + 1))
+        laps = [col4.selectbox("LAP 1", options), col5.selectbox("LAP 2", options)]
 
-                    if grand_prix:
-                        event = fastf1.get_event(int(year), grand_prix)
-                        session_names = {'conventional': ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"],
-                                         'sprint': ["FP1", "SPRINT QUALIFYING", "SPRINT", "QUALIFYING", "RACE"]}
+    show_plots = col6.checkbox("📊 SHOW EXTRA GRAPHS", value=True)
 
-                        # Determina il formato dell’evento
-                        if event.EventFormat == 'conventional':
-                            session_order = session_names['conventional']
-                        else:
-                            session_order = session_names['sprint']
+    if st.button("🏎️ START ANALYSIS", width="stretch"):
+        if not driver1 or not driver2:
+            st.error("**⚠️ PLEASE SELECT BOTH DRIVERS.**")
+        elif driver1 == driver2:
+            st.error("**⚠️ PLEASE SELECT TWO DIFFERENT DRIVERS.**")
+        else:
+            with st.spinner("⏳Generating graphs..."):
+                on_load_session(session, year, gp, session_type, driver1, driver2, show_plots, laps)
 
-                        # Filtra solo sessioni già iniziate
-                        available_sessions = []
-                        for i in [5,4,3,2,1]:
-                            try:
-                                sess_time = event[f'Session{i}DateUtc'].replace(tzinfo=timezone.utc).to_pydatetime()
-                                if now > sess_time:
-                                    available_sessions.append(session_order[i-1])
-                            except Exception:
-                                continue
-
-                        if not available_sessions:
-                            with col3:
-                                st.error(f"🚧 {grand_prix} GP **HAS NOT YET BEEN HELD**. Please try again after the first session.")
-                                return
-
-                        with col3:
-                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                            session_type = st.selectbox(".", [""] + available_sessions, index=0, label_visibility="hidden")
-                            
-                        if session_type:   
-                            try:
-                                #with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    if drivers:
-                                        with col4:
-                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                            driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                        with col5:
-                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                            driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-                                        
-                                        if session_type == 'RACE' or session_type == 'SPRINT':
-                                            with col4:
-                                                lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                            with col5:
-                                                lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                            
-                                            laps = [lap1,lap2]
-                                        else: 
-                                            laps = []
-    
-                                        with col6:
-                                            st.markdown("""
-                                                <style>
-                                                    .big-checkbox label {
-                                                        font-weight: 800;
-                                                        font-size: 25px;
-                                                    }
-                                                    .big-checkbox {
-                                                        margin-top: 25px;
-                                                    }
-                                                </style>
-                                                <div class="big-checkbox">
-                                            """, unsafe_allow_html=True)
-                                            st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                            show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                            st.markdown("</div>", unsafe_allow_html=True)
-                                            
-                                            with col3:
-                                                with st.spinner("⏳Loading session data..."):
-                                                    load_session_async(int(year), grand_prix, session_type)
-                                            
-                                        if driver1 and driver2:
-                                            driverss = [driver1, driver2]
-                                #load_session_async(int(year), grand_prix, session_type)
-                            except:
-                                st.error(f"⚠️ {grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-
-
-                elif int(year) == 2024:
-                    gp_list=["BAHRAIN", "SAUDI ARABIA", "AUSTRALIA", "JAPAN", "CHINA", "MIAMI", "IMOLA",
-                                                        "MONACO", "CANADA", "SPAIN", "AUSTRIA", "SILVERSTONE", "HUNGARY", "BELGIUM",
-                                                        "NETHERLANDS", "MONZA", "AZERBAIJAN", "SINGAPORE", "UNITED STATES", "MEXICO",
-                                                        "BRAZIL", "LAS VEGAS", "QATAR", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-                    
-                    if grand_prix:
-                        event = fastf1.get_event(int(year), grand_prix)
-                        if event.EventFormat == 'conventional':
-                            with col3:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"], index=0, label_visibility="hidden")
-                        else:
-                            with col3:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "SPRINT", "SPRINT QUALIFYING", "FP1"], index=0, label_visibility="hidden")
-
-                        if session_type:    
-                            try:
-                                #with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    if drivers:
-                                        with col4:
-                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                            driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                        with col5:
-                                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                            driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                        if session_type == 'RACE' or session_type == 'SPRINT':
-                                            with col4:
-                                                lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                            with col5:
-                                                lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                            
-                                            laps = [lap1,lap2]
-                                        else: 
-                                            laps = []
-                                        
-                                        with col6:
-                                            st.markdown("""
-                                                <style>
-                                                    .big-checkbox label {
-                                                        font-weight: 800;
-                                                        font-size: 25px;
-                                                    }
-                                                    .big-checkbox {
-                                                        margin-top: 25px;
-                                                    }
-                                                </style>
-                                                <div class="big-checkbox">
-                                            """, unsafe_allow_html=True)
-                                            st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                            show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                            st.markdown("</div>", unsafe_allow_html=True)
-                                            with col3:
-                                                with st.spinner("⏳Loading session data..."):
-                                                    load_session_async(int(year), grand_prix, session_type)
-
-                                        if driver1 and driver2:
-                                            driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-                
-                elif int(year) == 2023:
-                    gp_list=["BAHRAIN", "SAUDI ARABIA", "AUSTRALIA", "AZERBAIJAN", "MIAMI",
-                                                        "MONACO", "SPAIN", "CANADA", "AUSTRIA", "SILVERSTONE", "HUNGARY", "BELGIUM",
-                                                        "NETHERLANDS", "MONZA", "SINGAPORE", "JAPAN", "QATAR", "UNITED STATES", "MEXICO",
-                                                        "BRAZIL", "LAS VEGAS", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-
-                    if grand_prix:
-                        event = fastf1.get_event(int(year), grand_prix)
-                        with col3:
-                            if event.EventFormat == 'conventional':
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"], index=0, label_visibility="hidden")
-                            else:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["RACE", "SPRINT", "SHOOTOUT", "QUALIFYING", "FP1"], index=0, label_visibility="hidden")
-
-                        if session_type:  
-                            try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
-                                        with col4:
-                                            lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        with col5:
-                                            lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-                    
-                elif int(year) == 2022:
-                    gp_list=["BAHRAIN", "SAUDI ARABIA", "AUSTRALIA", "IMOLA", "MIAMI", "SPAIN",
-                                                        "MONACO", "AZERBAIJAN", "CANADA", "SILVERSTONE", "AUSTRIA", "FRANCE", "HUNGARY", "BELGIUM",
-                                                        "NETHERLANDS", "MONZA", "SINGAPORE", "JAPAN", "UNITED STATES", "MEXICO",
-                                                        "BRAZIL", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-                    
-                    if grand_prix:
-                        event = fastf1.get_event(int(year), grand_prix)
-                        with col3:
-                            if event.EventFormat == 'conventional':
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["RACE", "QUALIFYING", "FP3", "FP2", "FP1"], index=0, label_visibility="hidden")
-                            else:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["RACE", "SPRINT", "FP2", "QUALIFYING", "FP1"], index=0, label_visibility="hidden")
-
-                        if session_type:    
-                            try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(". ", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
-                                        with col4:
-                                            lap1 = st.selectbox("LAP 1", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        with col5:
-                                            lap2 = st.selectbox("LAP 2", ["", "FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-                
-                elif int(year) == 2021:
-                    gp_list=["BAHRAIN", "IMOLA", "PORTUGAL", "SPAIN", "MONACO", "AZERBAIJAN", "FRANCE",
-                                                        "STYRIA", "AUSTRIA", "SILVERSTONE", "HUNGARY", "BELGIUM",
-                                                        "NETHERLANDS", "MONZA", "RUSSIA", "TURKEY", "UNITED STATES", "MEXICO",
-                                                        "BRAZIL", "QATAR", "SAUDI ARABIA", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-                    
-                    if grand_prix:
-                        event = fastf1.get_event(int(year), grand_prix)
-                        with col3:
-                            if event.EventFormat == 'conventional':
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
-                            else:
-                                st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                                session_type = st.selectbox(".", [""] + ["FP1", "QUALIFYING", "FP2", "SPRINT", "RACE"], index=0, label_visibility="hidden")
-
-                        if session_type:    
-                            try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
-                                        with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-                
-                elif int(year) == 2020:
-                    gp_list=["AUSTRIA", "STYRIA", "HUNGARY", "SILVERSTONE", "SPAIN", "BELGIUM", "MONZA",
-                                                        "TUSCANY", "RUSSIA", "EIFEL", "PORTUGAL", "IMOLA",
-                                                        "TURKEY", "BAHRAIN", "SAKHIR", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-                    
-                    if grand_prix:
-                        with col3:
-                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                            session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
-
-                        if session_type:    
-                            try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
-                                        with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-                    
-                elif int(year) == 2019:
-                    gp_list=["AUSTRALIA", "BAHRAIN", "CHINA", "AZERBAIJAN", "SPAIN", "MONACO", "CANADA", "FRANCE",
-                                                        "AUSTRIA", "SILVERSTONE", "GERMANY", "HUNGARY", "BELGIUM",
-                                                        "MONZA", "SINGAPORE", "RUSSIA", "JAPAN", "MEXICO", "UNITED STATES",
-                                                        "BRAZIL", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-                    
-                    if grand_prix:
-                        with col3:
-                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                            session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
-
-                        if session_type:    
-                            try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(" .", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
-                                        with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-
-                elif int(year) == 2018:
-                    gp_list=["AUSTRALIA", "BAHRAIN", "CHINA", "AZERBAIJAN", "SPAIN", "MONACO", "CANADA", "FRANCE",
-                                                        "AUSTRIA", "SILVERSTONE", "GERMANY", "HUNGARY", "BELGIUM",
-                                                        "MONZA", "SINGAPORE", "RUSSIA", "JAPAN", "UNITED STATES", "MEXICO",
-                                                        "BRAZIL", "ABU DHABI"]
-                    gp_list=gp_list[::-1]
-                    st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🌍 SELECT GP</p>', unsafe_allow_html=True)
-                    grand_prix = st.selectbox(".", [""] + gp_list, index=0, label_visibility="hidden")
-                    
-                    if grand_prix:
-                        with col3:
-                            st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">🕒 SELECT SESSION</p>', unsafe_allow_html=True)
-                            session_type = st.selectbox(".", [""] + ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], index=0, label_visibility="hidden")
-
-                        if session_type:    
-                            try:
-                                with st.spinner("⏳Loading drivers who partecipated..."):
-                                    drivers = get_driver_abbreviations_fast(int(year), grand_prix, session_type)
-                                    
-                                    #race = get_cached_session(int(year), grand_prix, session_type)
-                                    #drivers = race.results['Abbreviation'][:20]
-                                    with col4:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 1</p>', unsafe_allow_html=True)
-                                        driver1 = st.selectbox(".", [""] + list(drivers), index=0, label_visibility="hidden")
-                                    with col5:
-                                        st.markdown('<p style="font-size:17px; font-weight:600; margin-bottom:-70px;">👤 DRIVER 2</p>', unsafe_allow_html=True)
-                                        driver2 = st.selectbox(". ", [""] + list(drivers), index=0, label_visibility="hidden")
-
-                                    if session_type == 'RACE' or 'SPRINT' in session_type:
-                                        with col4:
-                                            lap1 = st.selectbox("LAP 1", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        with col5:
-                                            lap2 = st.selectbox("LAP 2", ["FASTEST LAP"] + list(range(1, 76)), index=0)
-                                        
-                                        laps = [lap1,lap2]
-                                    else: 
-                                        laps = []
-                                        
-                                    with col6:
-                                        st.markdown("""
-                                            <style>
-                                                .big-checkbox label {
-                                                    font-weight: 800;
-                                                    font-size: 20px;
-                                                }
-                                                .big-checkbox {
-                                                    margin-top: 25px !important;
-                                                }
-                                            </style>
-                                            <div class="big-checkbox">
-                                        """, unsafe_allow_html=True)
-                                        st.markdown('<div class="big-checkbox">', unsafe_allow_html=True)
-                                        show_plots = st.checkbox('📊 SHOW EXTRA GRAPHS', value=True)
-                                        st.markdown("</div>", unsafe_allow_html=True)
-
-                                        with col3:
-                                            with st.spinner("⏳Loading session data..."):
-                                                load_session_async(int(year), grand_prix, session_type)
-                                    
-                                    if driver1 and driver2:
-                                        driverss = [driver1, driver2]
-                            except:
-                                st.error(f"{grand_prix} GP **HAS NOT YET BEEN HELD**.")
-                                return
-
-        #_, center_col, _ = st.columns([1, 1, 1])
-        #with center_col:
-        with st.form("session_form"):
-            submitted = st.form_submit_button("🏎️ START ANALYSIS", use_container_width=True)
-        
-    if submitted:
-        #try:
-            on_load_session(int(year), grand_prix, session_type, driver1, driver2, driverss, show_plots, laps)
-        #except:
-            st.error(f"**⚠️ ENTER ALL THE DATA.**")
-
-# Faster byte conversion
-def get_fig_bytes(_fig):
-    buf = io.BytesIO()
-    _fig.savefig(buf, format="png", bbox_inches="tight")
-    buf.seek(0)
-    return buf.read()
-
-# Download button
-def show_fig_with_download(title, fig, filename):
-    fig_bytes = get_fig_bytes(fig)
-    b64 = base64.b64encode(fig_bytes).decode()
-
-    # background-color: #FF4B4B;
-    # position: relative;
-    col1, col2, col3 = st.columns([1, 5.5, 1])
-    with col2:
-        st.markdown(f"""
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 36px; margin-bottom: 6px;">
-                <h3 style="margin: 0; font-weight: 700; letter-spacing: 0.8px;">{title.upper()}</h3>
-                <a href="data:file/png;base64,{b64}" download="{filename}.png" 
-                style="
-                    background-color: black;
-                    padding: 4px 12px;
-                    border: 0.5px solid #666666;
-                    border-radius: 8px;
-                    text-decoration: none;
-                    font-size: 15px;
-                    font-weight: 600;
-                    color: white;
-                    top: -2px;
-                    transition: background-color 0.2s ease-in-out;
-                " title="DOWNLOAD CHART">
-                    ⬇️ SAVE CHART
-                </a>
-            </div>
-        """, unsafe_allow_html=True)
-    
-        st.pyplot(fig, use_container_width=True)
 
 if __name__ == "__main__":
     run_streamlit_app()
-

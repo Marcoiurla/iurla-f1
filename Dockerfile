@@ -1,9 +1,11 @@
-FROM python:3.10
+FROM python:3.12-slim
 
-EXPOSE 8080
 WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
 
-COPY . ./
-RUN pip install -r iurla_f1/requirements.txt
-
-ENTRYPOINT ["streamlit", "run", "iurla_f1/gui.py", "--server.port=8080", "--server.address=0.0.0.0"]
+# mount a persistent disk on /data, or the analysed sessions are lost at every restart
+ENV DATA_DIR=/data FASTF1_CACHE=/data/cache KEEP_RAW=0 PYTHONUNBUFFERED=1
+EXPOSE 8080
+CMD ["sh", "-c", "python -m uvicorn webapp.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

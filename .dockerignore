@@ -1,0 +1,8 @@
+.git
+.github
+.devcontainer
+.streamlit
+cache/*
+data
+**/__pycache__
+.venv

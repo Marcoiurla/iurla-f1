@@ -1,0 +1,8 @@
+# Web app. The previous Streamlit version uses iurla_f1/requirements.txt
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+fastf1>=3.10,<3.11
+numpy>=1.26,<3
+pandas>=2.2,<4
+pillow>=10,<14
+scipy

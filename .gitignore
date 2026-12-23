@@ -171,3 +171,9 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# F1 TV credentials and FastF1 downloads: never publish them
+.streamlit/secrets.toml
+cache/*
+!cache/a.txt
+data/

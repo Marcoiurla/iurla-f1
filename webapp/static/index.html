@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IURLA GP — Race Data Explorer</title>
+<meta name="description" content="Interactive Formula 1 analysis: telemetry, race pace, tyre strategy and season statistics.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<link rel="stylesheet" href="/static/app.css">
+<script defer src="/static/vendor/echarts.min.js"></script>
+<script defer src="/static/i18n.js"></script>
+<script defer src="/static/app.js"></script>
+<script defer src="/static/preview.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"></a>
+  <nav aria-label="Sections">
+    <a href="#" data-nav="session" data-t="Sessions">Sessions</a>
+    <a href="#season" data-nav="season" data-t="Season">Season</a>
+    <a href="#" data-nav="next" hidden></a>
+  </nav>
+  <div class="pickers">
+    <label><span data-t="Year">Year</span> <select id="year"></select></label>
+    <label class="for-session">Grand Prix <select id="gp"></select></label>
+    <label class="for-session"><span data-t="Session">Session</span> <select id="session"></select></label>
+  </div>
+  <div class="extras">
+    <a class="coffee" href="https://www.buymeacoffee.com/quantumf1" target="_blank" rel="noopener" title="Buy me a coffee"><img src="/static/coffee.svg" alt="" width="14" height="20"><span>Buy me a coffee</span></a>
+    <label class="lang" title="Language"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></label>
+  </div>
+</header>
+<main id="main" aria-live="polite"></main>
+<footer>
+  <span data-t="Made by Marco Iurlandino">Made by Marco Iurlandino</span>
+  <a href="https://www.linkedin.com/in/marco-iurlandino-973964264/" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="https://www.instagram.com/marco_iurla/" target="_blank" rel="noopener">Instagram</a>
+  <span class="legal" data-t="Unofficial site, not associated with Formula 1. F1 and related marks are trademarks of Formula One Licensing B.V.">Unofficial site, not associated with Formula 1. F1 and related marks are trademarks of Formula One Licensing B.V.</span>
+</footer>
+<noscript>This site needs JavaScript.</noscript>
+</body>
+</html>
