@@ -76,7 +76,6 @@ const WORDS = {
   "Race story": ["Storia della gara", "Historia de la carrera", "Film de la course", "Rennverlauf"],
   "Pace": ["Passo", "Ritmo", "Rythme", "Tempo"],
   "Tyres & strategy": ["Gomme e strategia", "Neumáticos y estrategia", "Pneus et stratégie", "Reifen & Strategie"],
-  "Head to head": ["Testa a testa", "Cara a cara", "Face à face", "Direktvergleich"],
   "Energy": ["Energia", "Energía", "Énergie", "Energie"],
   "Conditions": ["Condizioni", "Condiciones", "Conditions", "Bedingungen"],
   "Lap times": ["Tempi sul giro", "Tiempos por vuelta", "Temps au tour", "Rundenzeiten"],

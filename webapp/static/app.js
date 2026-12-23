@@ -7,8 +7,8 @@ const main = $("#main");
 const INK = "#f0f1f3", SOFT = "#a2a7b2", LINE = "#2b2f38", CARD = "#16181d", RAISED = "#1f2229";
 const TYRES = { SOFT: "#f0484a", MEDIUM: "#f5c518", HARD: "#e8e8e8", INTERMEDIATE: "#3fb950", WET: "#3f8cff" };
 const TABS = {
-  race: [["overview", "Overview"], ["story", "Race story"], ["pace", "Pace"], ["strategy", "Tyres & strategy"], ["duel", "Head to head"], ["energy", "Energy"], ["weather", "Conditions"]],
-  timed: [["overview", "Overview"], ["laps", "Lap times"], ["runs", "Long runs"], ["duel", "Head to head"], ["energy", "Energy"], ["weather", "Conditions"]],
+  race: [["overview", "Overview"], ["story", "Race story"], ["pace", "Pace"], ["strategy", "Tyres & strategy"], ["duel", "Telemetry"], ["energy", "Energy"], ["weather", "Conditions"]],
+  timed: [["overview", "Overview"], ["laps", "Lap times"], ["runs", "Long runs"], ["duel", "Telemetry"], ["energy", "Energy"], ["weather", "Conditions"]],
 };
 let calendar, S, charts = [], stopPlay = () => {}, visit = 0;
 let shown = null;                       // drivers selected in the race charts
@@ -458,7 +458,7 @@ function runs(grid) {
   card(grid, { title: "How to read them", html: `<p class="sub">${t("A run has at least five laps close to each other and slower than a qualifying lap; laps in traffic are left out. Fuel load and engine mode are not public: small differences between teams can come from there.")}</p>` });
 }
 
-/* ---------------------------------------------------------------- head to head */
+/* ---------------------------------------------------------------- telemetry of two laps */
 
 // corners and, in yellow, the end of sectors 1 and 2: on every chart that follows the lap
 let lastName = -1;
@@ -483,14 +483,14 @@ const CHARTS = [
   ["level", "Battery", 150, "MJ", { min: 0, interval: 1 }],
   ["battery", "Battery power", 130, "kW", { min: -400, max: 400, interval: 200 }],
 ];
-// the charts that the user has switched off; the power says the same as the charge, so it starts off
-const hidden = new Set(["battery"]);
-try { const kept = JSON.parse(localStorage.getItem("hidden")); if (Array.isArray(kept)) { hidden.clear(); kept.forEach(k => hidden.add(k)); } } catch { /* storage not allowed */ }
+// the charts that the user has switched off: at the beginning they are all visible
+const hidden = new Set();
+try { const kept = JSON.parse(localStorage.getItem("chartsOff")); if (Array.isArray(kept)) { hidden.clear(); kept.forEach(k => hidden.add(k)); } } catch { /* storage not allowed */ }
 
 let request = 0;
 async function duel(grid, q) {
   const id = ++request, best = Object.fromEntries(S.ranking.map(r => [r.code, r.lap])), codes = S.drivers.map(d => d.code).filter(c => best[c]);
-  if (codes.length < 2) return card(grid, { title: "Head to head", html: `<p class="sub">${t("Not enough laps in this session.")}</p>` });
+  if (codes.length < 2) return card(grid, { title: "Telemetry", html: `<p class="sub">${t("Not enough laps in this session.")}</p>` });
   // the second lap can come from the same session of another year
   const wanted = /^(\d{4}):(\d+)$/.exec(q.get("y") || ""), O = wanted ? await otherYear(grid, +wanted[1], +wanted[2], id) : S;
   if (!O) return;
@@ -523,6 +523,8 @@ async function duel(grid, q) {
   if (id !== request || !grid.isConnected) return;
   const na = label(A), nb = label(B); compared = [na, nb];
   const X = C.dist, total = X[X.length - 1];
+  // the faster lap is the reference: it is the zero line of the gap, in its colour
+  const swap = diff < 0, [ref, chaser, refColor, chaserColor] = swap ? [nb, na, cb, ca] : [na, nb, ca, cb], gaps = swap ? C.delta.map(v => 0 - v) : C.delta;
 
   const power = C.a.level || C.b.level, warn = Math.abs(C.lengths[1] / C.lengths[0] - 1) > .015;
   const usable = CHARTS.filter(([k]) => k === "delta" || C.a[k] || C.b[k]), sides = [[na, C.a, ca], [nb, C.b, cb]];
@@ -537,28 +539,28 @@ async function duel(grid, q) {
     const speedAt = list.findIndex(([k]) => k === "speed");
     return { animation: false, legend: { top: 0, left: 0, data: [na, nb], textStyle: { color: INK }, icon: "roundRect", itemHeight: 4, selectedMode: false }, grid: boxes,
       axisPointer: { link: [{ xAxisIndex: "all" }], lineStyle: { color: SOFT } },
-      tooltip: { trigger: "axis", transitionDuration: 0, formatter: ps => { const i = ps[0].dataIndex; return `${(X[i] / 1000).toFixed(2)} km<br>${t("Gap")} <b>${signed(C.delta[i])} s</b><br>${sides.map(([n, x, c]) => `<i class="tag" style="--c:${c}"></i>${esc(n)} <b>${Math.round(x.speed[i])} km/h</b>, ${t("gear {n}", { n: x.gear[i] })}, ${t("throttle {n}%", { n: x.throttle[i] })}${x.brake[i] ? `, ${t("braking")}` : ""}${x.level ? `, ${t("battery {n} MJ", { n: x.level[i].toFixed(1) })} (${signed(x.battery[i], 0)} kW)` : ""}`).join("<br>")}`; } },
+      tooltip: { trigger: "axis", transitionDuration: 0, formatter: ps => { const i = ps[0].dataIndex; return `${(X[i] / 1000).toFixed(2)} km<br>${t("Gap")} ${esc(chaser)} <b>${signed(gaps[i])} s</b><br>${sides.map(([n, x, c]) => `<i class="tag" style="--c:${c}"></i>${esc(n)} <b>${Math.round(x.speed[i])} km/h</b>, ${t("gear {n}", { n: x.gear[i] })}, ${t("throttle {n}%", { n: x.throttle[i] })}${x.brake[i] ? `, ${t("braking")}` : ""}${x.level ? `, ${t("battery {n} MJ", { n: x.level[i].toFixed(1) })} (${signed(x.battery[i], 0)} kW)` : ""}`).join("<br>")}`; } },
       xAxis: list.map((_, i) => axis({ type: "value", gridIndex: i, min: 0, max: total, axisLabel: { show: i === list.length - 1, formatter: v => `${(v / 1000).toFixed(1)} km` } })),
       yAxis: list.map(([k, n, , unit, o], i) => valueAxis({ gridIndex: i, name: k === "level" || k === "battery" ? `${t(n)}, ${t("estimate")} (${unit})` : unit ? `${t(n)} (${unit})` : n, nameGap: 44, nameTextStyle: { color: SOFT, fontSize: 11 }, ...o, ...limits[k] })),
       dataZoom: [{ type: "inside", xAxisIndex: every, zoomOnMouseWheel: "ctrl", filterMode: "none" }, { id: "slider", type: "slider", xAxisIndex: every, bottom: 6, height: 14, filterMode: "none", borderColor: "transparent", backgroundColor: RAISED, fillerColor: "rgba(162,167,178,.22)", handleStyle: { color: SOFT, borderColor: SOFT }, moveHandleSize: 0, brushSelect: false, textStyle: { color: SOFT }, labelFormatter: v => `${(v / 1000).toFixed(1)} km`, showDataShadow: false }],
       series: [...every.map(i => ({ type: "line", xAxisIndex: i, yAxisIndex: i, data: [], silent: true, markLine: trackLines(total, C.sectors, i === 0) })),
-        ...list.flatMap(([k], i) => k === "delta" ? [trace(i, nb, C.delta, cb)] : sides.filter(r => r[1][k]).map(([n, x, c]) => trace(i, n, x[k], c, ["brake", "gear", "rpm"].includes(k) ? { step: "end" } : {}))),
+        ...list.flatMap(([k], i) => k === "delta" ? [trace(i, chaser, gaps, chaserColor, { markLine: { silent: true, symbol: "none", animation: false, z: 1, label: { show: false }, lineStyle: { color: refColor, type: "solid", width: 2 }, data: [{ yAxis: 0, name: ref }] } })] : sides.filter(r => r[1][k]).map(([n, x, c]) => trace(i, n, x[k], c, ["brake", "gear", "rpm"].includes(k) ? { step: "end" } : {}))),
         ...(speedAt < 0 ? [] : [{ id: "speeds", type: "scatter", z: 10, xAxisIndex: speedAt, yAxisIndex: speedAt, silent: true, symbolSize: 1, data: [], labelLayout: { hideOverlap: true } }])] };
   };
   // the head of the saved picture: lap time, gap and sectors, the best ones in white
   const faster = (x, y) => x != null && (y == null || x <= y);
   const line = (name, lap, other, color) => ({ color, cells: [[name, 22, true], [lapTime(lap.t), 200, true], [other.t != null && lap.t > other.t ? signed(lap.t - other.t) : "", 350, false],
     ...(lap.s || []).flatMap((v, i) => v == null ? [] : [[`S${i + 1}`, 520 + i * 200, false], [v.toFixed(3), 562 + i * 200, faster(v, other.s?.[i])]])] });
-  const tel = card(grid, { title: "Telemetry", sub: warn ? "The two layouts have different lengths: the comparison is approximate." : t("Where the gap is below zero, {b} is ahead.", { b: esc(nb) }), width: "w8", height: heightOf(active()), option: telemetry(),
+  const tel = card(grid, { title: "Telemetry", sub: warn ? "The two layouts have different lengths: the comparison is approximate." : t("Where the gap is below zero, {b} is ahead.", { b: esc(chaser) }), width: "w8", height: heightOf(active()), option: telemetry(),
     picture: { rows: [line(na, ta, tb, ca), line(nb, tb, ta, cb)], crop: 24, clean: on => tel.chart.setOption({ dataZoom: [{}, { id: "slider", show: !on }], legend: { show: !on } }) },
-    data: () => [["Distance", "Gap", `${na} km/h`, `${nb} km/h`, t("{x} gear", { x: na }), t("{x} gear", { x: nb })], range(X.length).filter(i => i % 10 === 0).map(i => [`${X[i]} m`, signed(C.delta[i]), Math.round(C.a.speed[i]), Math.round(C.b.speed[i]), C.a.gear[i], C.b.gear[i]])] });
+    data: () => [["Distance", "Gap", `${na} km/h`, `${nb} km/h`, t("{x} gear", { x: na }), t("{x} gear", { x: nb })], range(X.length).filter(i => i % 10 === 0).map(i => [`${X[i]} m`, signed(gaps[i]), Math.round(C.a.speed[i]), Math.round(C.b.speed[i]), C.a.gear[i], C.b.gear[i]])] });
   const choice = document.createElement("div");
   choice.className = "chips";
   for (const [k, n] of usable) {
     const b = button(choice, n, () => {
       const { startValue, endValue } = tel.chart.getOption().dataZoom[0];
       hidden.has(k) ? hidden.delete(k) : active().length > 1 && hidden.add(k);
-      try { localStorage.setItem("hidden", JSON.stringify([...hidden])); } catch { /* storage not allowed */ }
+      try { localStorage.setItem("chartsOff", JSON.stringify([...hidden])); } catch { /* storage not allowed */ }
       choice.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", active().includes(usable[i])));
       tel.chart.getDom().style.height = `${heightOf(active())}px`; tel.chart.resize();
       tel.chart.setOption(base(telemetry()), true);
@@ -575,7 +577,7 @@ async function duel(grid, q) {
   grid.append(right);
   const map = card(right, { title: "Track map", sub: t("Coloured by who gains time. Press play for the ghost lap.") + (S.track.estimated ? ` ${t("Corner numbers are not published yet: letters mark the slow points.")}` : ""), html: '<div id="map"></div><div class="live"></div><div class="play"></div>' });
   const track = drawMap($("#map", map), C, ca, cb);
-  const live = i => { $(".live", map).innerHTML = [["", `<b style="color:${readable(ca)}">${esc(na)}</b>`, `<b style="color:${readable(cb)}">${esc(nb)}</b>`], [t("Speed"), `${Math.round(C.a.speed[i])} km/h`, `${Math.round(C.b.speed[i])} km/h`], [t("Gear"), C.a.gear[i], C.b.gear[i]], ...(power ? [[t("Battery"), ...[C.a, C.b].map(x => x.level ? `${x.level[i].toFixed(1)} MJ` : "–")]] : []), [t("Gap"), "", `${signed(C.delta[i])} s`]].flat().map(v => `<span>${v}</span>`).join(""); };
+  const live = i => { $(".live", map).innerHTML = [["", `<b style="color:${readable(ca)}">${esc(na)}</b>`, `<b style="color:${readable(cb)}">${esc(nb)}</b>`], [t("Speed"), `${Math.round(C.a.speed[i])} km/h`, `${Math.round(C.b.speed[i])} km/h`], [t("Gear"), C.a.gear[i], C.b.gear[i]], ...(power ? [[t("Battery"), ...[C.a, C.b].map(x => x.level ? `${x.level[i].toFixed(1)} MJ` : "–")]] : []), [t("Gap"), ...(swap ? [`${signed(gaps[i])} s`, ""] : ["", `${signed(gaps[i])} s`])]].flat().map(v => `<span>${v}</span>`).join(""); };
   live(0);
   tel.chart.on("updateAxisPointer", e => { const v = e.axesInfo?.[0]?.value; if (v == null || track.playing) return; const i = Math.min(X.length - 1, Math.max(0, Math.round(v / total * (X.length - 1)))); track.at(i, i); live(i); });
   ghost($(".play", map), C, track, live);
