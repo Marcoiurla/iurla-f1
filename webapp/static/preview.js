@@ -23,6 +23,10 @@ async function showPreview(year, event, session, id) {
   };
   const timer = setInterval(tick, 1000); tick();
 
+  if (P.test) {
+    card(grid, { title: "Pre-season test", html: `<p class="sub">${t("Lap times, long runs and telemetry of every day appear here by themselves, a few minutes after the end of the day.")}</p>` });
+    return circuitCards(grid, year, event.round);
+  }
   const color = code => shade(P.drivers[code].color, Object.entries(P.drivers).some(([c, d]) => d.team === P.drivers[code].team && c < code));
   const name = code => `<i class="tag" style="--c:${color(code)}"></i>${esc(P.drivers[code].name)}`;
   const percent = v => v === 0 ? "<1%" : `${v}%`;
@@ -55,6 +59,9 @@ async function showPreview(year, event, session, id) {
   if (P.record.length) card(grid, { title: "Best at this circuit", sub: "Drivers of today, all their races here", width: "w6",
     html: table(["Driver", "Races", "Wins", "Podiums", "First on the grid", "Best", "Avg finish"], P.record.map(r => [name(r.code), r.races, r.wins || "–", r.podiums || "–", r.poles || "–", r.best ? `P${r.best}` : "–", r.avg])) });
   if (!P.last) card(grid, { title: "New circuit", html: `<p class="sub">${t("There are no past races here: only the form of the season counts.")}</p>` });
+
+  await circuitCards(grid, year, event.round);
+  if (id !== visit) return;
 
   if (P.pending) {
     const el = document.createElement("p");

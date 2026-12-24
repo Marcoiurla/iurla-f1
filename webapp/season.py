@@ -1,11 +1,18 @@
 """Season statistics, from the results published by Jolpica-F1 (no F1 account needed)."""
+import json
+import logging
+import threading
 import time
+from collections import defaultdict
 
 import pandas as pd
 from fastf1.ergast import Ergast
 from fastf1.exceptions import ErgastInvalidRequestError
 
-_saved = {}
+logger = logging.getLogger("iurla_f1")
+_saved = {}                # year: (time, statistics)
+_working = defaultdict(threading.Lock)      # one for each year
+_refreshing = set()
 # by Jolpica constructor id
 TEAM_COLORS = {"red_bull": "#4781D7", "mclaren": "#F47600", "mercedes": "#00D7B6", "ferrari": "#ED1131",
                "rb": "#6C98FF", "alpine": "#00A1E8", "haas": "#9C9FA2", "williams": "#1868DB", "audi": "#F50537",
@@ -45,10 +52,48 @@ def _all_rounds(fetch, year=None, **what):
     return pd.concat(tables, ignore_index=True) if tables else pd.DataFrame()
 
 
-def build(year):
+def get(year, folder, current):
+    """Statistics of a season, at once when they are saved. Old ones are renewed meanwhile, in the background."""
+    path = folder / f"season_{year}.json"
+    if year not in _saved and path.exists():
+        try:
+            _saved[year] = path.stat().st_mtime, json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            logger.warning("%s cannot be read: made again", path.name)
     saved = _saved.get(year)
-    if saved and time.time() - saved[0] < 3600:
-        return saved[1]
+    if not saved:
+        return _renew(year, path, time.time())
+    if time.time() - saved[0] > (3600 if year >= current else 7 * 86400) and year not in _refreshing:
+        _refreshing.add(year)
+        threading.Thread(target=_renew_quietly, args=(year, path), daemon=True).start()
+    return saved[1]
+
+
+def _renew(year, path, since):
+    with _working[year]:      # who arrives in the meantime waits for the same result
+        saved = _saved.get(year)
+        if saved and saved[0] >= since:
+            return saved[1]
+        result = build(year)
+        if result:
+            _saved[year] = time.time(), result
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_suffix(".part")
+            part.write_text(json.dumps(result), encoding="utf-8")
+            part.replace(path)
+        return result
+
+
+def _renew_quietly(year, path):
+    try:
+        _renew(year, path, time.time())
+    except Exception as e:
+        logger.warning("Season %s not renewed: %s", year, e)
+    finally:
+        _refreshing.discard(year)
+
+
+def build(year):
     api = Ergast()
     races = _all_rounds(api.get_race_results, year)
     if races.empty:
@@ -91,11 +136,9 @@ def build(year):
              for t, g in points.groupby("constructorName")]
     teams.sort(key=lambda t: -t["points"])
 
-    result = {"year": year, "rounds": [{"n": r, "race": races.loc[races["round"] == r, "race"].iloc[0]
-                                        .replace(" Grand Prix", "")} for r in rounds],
-              "drivers": drivers, "teams": teams, "duels": _duels(races, quali)}
-    _saved[year] = (time.time(), result)
-    return result
+    return {"year": year, "rounds": [{"n": r, "race": races.loc[races["round"] == r, "race"].iloc[0]
+                                      .replace(" Grand Prix", "")} for r in rounds],
+            "drivers": drivers, "teams": teams, "duels": _duels(races, quali)}
 
 
 def _duels(races, quali):

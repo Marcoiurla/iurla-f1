@@ -27,6 +27,17 @@ sempre attivo e un solo processo.
 
 Per provare il sito come se fosse un altro momento: variabile `NOW`, per esempio `NOW=2026-11-28T10:00:00` (ora UTC).
 
+## Test pre-stagionali
+
+Sono nel calendario come gare 91, 92..., con sessioni `FP1`-`FP5` (Giorno 1-5). L'analisi di un giorno arriva a circa
+1 GB di memoria: sull'hosting ne servono almeno 2.
+
+## Regolamento della power unit
+
+I limiti di ogni anno (potenza, recupero, energia della batteria) sono in `RULES`, in `webapp/energy.py`: 2026, 2027 e
+2028 ci sono già. Le curve di potenza in funzione della velocità dal 2027 non sono pubbliche: da ricontrollare sui primi
+dati della stagione.
+
 ## Traduzioni
 
 I testi sono in `webapp/static/i18n.js`: la frase inglese è la chiave, seguita da italiano, spagnolo, francese e tedesco.
@@ -39,6 +50,7 @@ I testi sono in `webapp/static/i18n.js`: la frase inglese è la chiave, seguita 
 | `webapp/analysis.py` | calcoli: telemetria, passo, gomme, confronto tra giri |
 | `webapp/align.py` | posizione in pista di ogni giro: velocità, GPS e tempi settore |
 | `webapp/energy.py` | stima dell'uso e della carica della batteria (dal 2026) |
+| `webapp/circuits.py`, `circuits.json` | caratteristiche dei circuiti (voti da 1 a 5) e previsioni meteo (Open-Meteo) |
 | `webapp/longruns.py` | prove libere: riconosce i giri a passo gara e ne calcola media e degrado |
 | `webapp/preview.py` | pagina prima della sessione: previsioni, strategie, precedenti |
 | `webapp/engineer.py` | osservazioni dell'ingegnere, ricavate dai dati |

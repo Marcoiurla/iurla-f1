@@ -264,7 +264,7 @@ def build_degradation(clean, israce):
         return rows
     corrected = clean.assign(y=clean["sec"] + (FUEL_EFFECT * clean["LapNumber"] if israce else 0),
                              x=clean["TyreLife"]).dropna(subset=["x", "y"])
-    for compound, g in corrected.groupby("Compound"):
+    for compound, g in corrected[corrected["Compound"] != "UNKNOWN"].groupby("Compound"):
         stints = g.groupby(["Driver", "Stint"])
         g = g[stints["x"].transform("size") >= 6]
         stints = g.groupby(["Driver", "Stint"])
@@ -329,7 +329,8 @@ def build_energy(session, telemetry, clean, ranking, race):
         air = float(w["Pressure"].mean() * 100 / (287 * (273.15 + w["AirTemp"].mean())))
         wanted = [(d, int(n)) for d, n in zip(clean["Driver"], clean["LapNumber"])] if race \
             else [(r["code"], r["lap"]) for r in ranking]
-        return energy.build(telemetry, wanted, air, int(session.laps["LapNumber"].max()), race)
+        return energy.build(telemetry, wanted, air, int(session.laps["LapNumber"].max()), race,
+                            int(session.event.year))
     except Exception as e:
         logger.warning("Energy not estimated: %s", e)
         return None
@@ -338,6 +339,7 @@ def build_energy(session, telemetry, clean, ranking, race):
 def build(session, event, info):
     """All the data of a session: (summary, telemetry arrays)."""
     laps = session.laps
+    laps["Compound"] = laps["Compound"].replace("TEST_UNKNOWN", "UNKNOWN")
     is_race = info["code"] in ("R", "S")
     drivers = build_drivers(session)
     codes = [d["code"] for d in drivers]
@@ -449,10 +451,11 @@ def battery_levels(summary, telemetry, points=200):
     for r in summary["ranking"]:
         i = index.get(f"{r['code']}:{r['lap']}")
         if i is not None:
-            lap = energy.make_lap(telemetry, i, battery["air"], energy.mass_at(r["lap"], meta["laps"], meta["race"]))
+            lap = energy.make_lap(telemetry, i, battery["air"], energy.mass_at(r["lap"], meta["laps"], meta["race"]),
+                                  meta["year"], meta["race"])
             rows.append({"code": r["code"], "lap": r["lap"],
                          "level": nums(np.interp(u, lap.u, energy.level(lap, battery["area"], meta["race"])), 2)})
-    return {"capacity": energy.CAPACITY, "dist": nums(u * meta["length"], 0),
+    return {"capacity": energy.rules(meta["year"]).capacity, "dist": nums(u * meta["length"], 0),
             "sectors": sector_lines(summary, telemetry), "rows": rows}
 
 
@@ -465,7 +468,7 @@ def compare(first, second):
     delta = b["time"].astype(float) - a["time"].astype(float)
     corners = corner_report(summary["track"]["corners"], u, a, b, delta, length)
     out = {"lengths": [length, second[0]["meta"]["length"]], "dist": nums(u * length, 0), "delta": nums(delta), "corners": corners,
-           "sectors": sector_lines(summary, first[1]), "capacity": energy.CAPACITY}
+           "sectors": sector_lines(summary, first[1]), "capacity": max(energy.rules(x[0]["meta"]["year"]).capacity for x in (first, second))}
     for key, t, (own, telemetry, i) in (("a", a, first), ("b", b, second)):
         lon, lat = acceleration(u, t["time"], t["speed"], t["x"], t["y"], own["meta"]["length"])
         out[key] = {"time": nums(t["time"]), "speed": nums(t["speed"], 1), "throttle": t["throttle"].tolist(),
@@ -480,7 +483,7 @@ def compare(first, second):
         if battery:
             number = int(str(telemetry["keys"][i]).split(":")[1])
             lap = energy.make_lap(telemetry, i, battery["air"],
-                                  energy.mass_at(number, meta["laps"], meta["race"]))
+                                  energy.mass_at(number, meta["laps"], meta["race"]), meta["year"], meta["race"])
             power = energy.battery(lap, battery["area"])
             out[key]["battery"] = nums(np.interp(t["time"].astype(float), lap.t, power), 0)
             out[key]["level"] = nums(np.interp(t["time"].astype(float), lap.t, energy.level(lap, battery["area"], meta["race"])), 2)

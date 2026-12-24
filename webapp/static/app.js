@@ -14,6 +14,7 @@ let calendar, S, charts = [], stopPlay = () => {}, visit = 0;
 let shown = null;                       // drivers selected in the race charts
 let compared = [];                      // the two laps of the duel on the page, for the names of the pictures
 let runners = null;                     // drivers selected in the long runs and in the battery chart
+const duels = {};                       // the last two laps compared in every session: they are still there when the user comes back
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const lapTime = s => s == null ? "–" : `${Math.floor(Math.round(s * 1000) / 60000)}:${((Math.round(s * 1000) % 60000) / 1000).toFixed(3).padStart(6, "0")}`;
@@ -259,6 +260,11 @@ function render(tab, q) {
   clear();
   const m = S.meta, tabs = TABS[m.race ? "race" : "timed"].filter(([k]) => (k !== "duel" || S.telemetry) && (k !== "weather" || S.weather) && (k !== "energy" || S.energy) && (k !== "runs" || S.runs));
   tab = tabs.some(([k]) => k === tab) ? tab : "overview";
+  if (tab === "duel") {
+    const key = here("duel");
+    if (!q.size && duels[key]) { q = new URLSearchParams(duels[key]); history.replaceState(null, "", `#${key}?${duels[key]}`); }
+    duels[key] = decodeURIComponent(q.toString());
+  }
   document.title = `${m.gp} ${m.year} · ${t(m.session)} — ${SITE_NAME}`;
   const date = new Date(m.date + "Z").toLocaleDateString(LOCALES[lang], { day: "numeric", month: "long", year: "numeric" });
   const value = d => m.race ? (d.grid ? t("from P{n}", { n: d.grid }) : "") : lapTime(S.ranking.find(r => r.code === d.code)?.best);
@@ -298,6 +304,28 @@ function overview(grid) {
       : [place, `<i class="tag" style="--c:${colorOf(d.code)}"></i>${esc(d.name)}`, r ? tyre(r.compound) : "–", lapTime(r?.best), r ? signed(r.best - first) : "–", r?.laps];
   });
   card(grid, { title: race ? "Result" : "Classification", width: "w6", html: table(race ? ["Pos", "Driver", "Grid", "+/−", "Best lap", "Points"] : ["Pos", "Driver", "Tyre", "Best lap", "Gap", "Laps"], rows, 2) });
+  circuitCards(grid, S.meta.year, S.meta.round);
+}
+
+/* ---------------------------------------------------------------- circuit and forecast */
+
+const MARKS = [["downforce", "Downforce"], ["braking", "Braking importance"], ["traction", "Traction"], ["tyres", "Tyre stress"], ["power", "Engine power"], ["overtaking", "Ease of overtaking"], ["safety", "Safety car risk"]];
+const sky = code => code >= 95 ? ["⛈️", "Storm"] : code >= 71 && code <= 77 ? ["❄️", "Snow"] : code >= 51 ? ["🌧️", "Rain"] : code >= 45 ? ["🌫️", "Fog"] : code === 3 ? ["☁️", "Overcast"] : code ? ["⛅", "Partly cloudy"] : ["☀️", "Clear sky"];
+async function circuitCards(grid, year, round) {
+  const C = await api(`/api/circuit/${year}/${round}`).then(r => r.body, () => null);
+  if (!C || !grid.isConnected) return;
+  const M = C.marks, W = C.weather;
+  if (M) {
+    const about = { power: M.power && t("{n}% of the lap at full throttle", { n: M.power }), overtaking: M.passes != null && t("about {n} passes per race", { n: M.passes }), safety: M.races && t("in {n} of {total} races", { n: M.sc, total: M.races }) };
+    card(grid, { title: "Circuit characteristics", sub: "From 1 to 5, compared with the other circuits. Measured on the qualifying laps and on the races since 2022.", width: W ? "w6" : "",
+      html: `<div class="marks">${MARKS.filter(([k]) => M.marks[k]).map(([k, name]) => `<div><span>${t(name)}${about[k] ? `<small>${about[k]}</small>` : ""}</span><span class="dots" role="img" aria-label="${M.marks[k]}/5">${range(5).map(i => `<i class="${i < M.marks[k] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div>` });
+  }
+  if (W) {
+    const day = s => new Date(s + "Z").toLocaleString(LOCALES[lang], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    card(grid, { title: "Weather forecast", sub: W.rows ? "For the sessions still to come, in your time. It is updated every half an hour." : "", width: M ? "w6" : "",
+      html: W.rows ? `<div class="tight">` + table(["Session", "When", "Sky", "Air", "Rain", "Wind"], W.rows.map(r => [esc(t(r.name)), { cls: "l", html: day(r.date) }, { cls: "l", html: `<span aria-hidden="true">${sky(r.sky)[0]}</span> <span class="wide">${t(sky(r.sky)[1])}</span>` }, `${r.temp} °C`, r.rain == null ? `${r.mm} mm` : `${r.rain}%${r.mm >= .1 ? ` · ${r.mm} mm` : ""}`, `${r.wind} km/h`]), 3) + `</div><p class="note">${t("Data:")} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>`
+        : `<p class="sub">${t("The forecast appears here on {day}, the Monday of the race week.", { day: new Date(W.from + "Z").toLocaleDateString(LOCALES[lang], { day: "numeric", month: "long" }) })}</p>` });
+  }
 }
 
 /* ---------------------------------------------------------------- race */
@@ -509,7 +537,17 @@ async function duel(grid, q) {
   top.className = "card";
   top.innerHTML = `<div class="versus">${side(A, ta, "a", ca)}<div class="gap">${diff == null ? "vs" : `${Math.abs(diff).toFixed(3)} s`}<small>${diff == null ? "" : diff === 0 ? t("same time") : `<span style="color:${readable(diff > 0 ? ca : cb)}">${esc(t("{a} faster", { a: label(diff > 0 ? A : B) }))}</span>`}</small></div>${side(B, tb, "b", cb)}</div>`;
   grid.append(top);
-  top.querySelectorAll("select").forEach(s => s.onchange = () => {
+  // quick choices: the first two of the session, or two team-mates, with their best laps
+  const quick = document.createElement("div"), firstTwo = codes.slice(0, 2), isBest = (x, y) => O === S && A.code === x && B.code === y && A.lap === best[x] && B.lap === best[y];
+  const teams = [...new Set(S.drivers.map(d => d.team))].map(name => [name, codes.filter(c => driver(c).team === name).slice(0, 2)]).filter(([, two]) => two.length === 2);
+  const pick = ([x, y]) => set({ code: x, lap: best[x] }, { code: y, lap: best[y] }, "");
+  quick.className = "quick";
+  quick.innerHTML = `<select aria-label="${t("Compare team-mates")}"><option value="">${t("Compare team-mates")}</option>${teams.map(([name, two], i) => `<option value="${i}" ${isBest(...two) ? "selected" : ""}>${esc(name)} (${two.join(" – ")})</option>`).join("")}</select>`;
+  const reset = button(quick, "First two", () => pick(firstTwo), `btn ${isBest(...firstTwo) ? "on" : ""}`);
+  reset.title = firstTwo.join(" – "); quick.prepend(reset);
+  $("select", quick).onchange = e => e.target.value && pick(teams[e.target.value][1]);
+  top.prepend(quick);
+  top.querySelectorAll(".versus select").forEach(s => s.onchange = () => {
     const now = { a: { ...A }, b: { ...B } }, x = now[s.dataset.s];
     if (s.dataset.k === "year") return go(here("duel"), `a=${A.code}:${A.lap}&b=${B.code}${s.value ? `&y=${s.value}` : ""}`);
     if (s.dataset.k === "code") { x.code = s.value; x.lap = (s.dataset.s === "a" ? best : bestB)[s.value]; } else x.lap = +s.value;
@@ -529,7 +567,7 @@ async function duel(grid, q) {
   const power = C.a.level || C.b.level, warn = Math.abs(C.lengths[1] / C.lengths[0] - 1) > .015;
   const usable = CHARTS.filter(([k]) => k === "delta" || C.a[k] || C.b[k]), sides = [[na, C.a, ca], [nb, C.b, cb]];
   const active = () => { const list = usable.filter(([k]) => !hidden.has(k)); return list.length ? list : usable.slice(0, 2); };
-  const speeds = [...C.a.speed, ...C.b.speed], limits = { speed: { min: Math.floor((Math.min(...speeds) - 45) / 50) * 50, max: Math.ceil((Math.max(...speeds) + 35) / 50) * 50 }, level: { max: C.capacity } };
+  const speeds = [...C.a.speed, ...C.b.speed], limits = { speed: { min: Math.floor((Math.min(...speeds) - 45) / 50) * 50, max: Math.ceil((Math.max(...speeds) + 35) / 50) * 50 }, level: { max: Math.ceil(C.capacity) } };
   const HEADROOM = 52, FOOT = 60, SPACE = 18, heightOf = list => HEADROOM + FOOT + list.reduce((h, r) => h + r[2] + SPACE, -SPACE);
   const zip = v => X.map((x, i) => [x, v[i]]);
   const telemetry = () => {
@@ -625,16 +663,21 @@ function turningPoints(v, depth) {
   return out.filter(p => p.i > 5 && p.i < v.length - 6);
 }
 
+// above the higher speed, below how much the other driver is slower, each in the colour of its driver
+const speedText = (a, b) => a >= b ? `{a|${a}}\n{b|${a === b ? "+0" : `−${a - b}`}}` : `{b|${b}}\n{a|−${b - a}}`;
 // minimum speeds in the corners and top speeds on the straights, written on the chart (and on the saved picture)
+const FONT = { fontSize: 13, fontWeight: 700, lineHeight: 14 };
+let speedsOn = true;       // all written, until the button is switched off
 function speedLabels(tel, C, X, inkA, inkB, where) {
   const chart = tel.chart, points = turningPoints(C.a.speed.map((v, i) => (v + C.b.speed[i]) / 2), 14), picked = new Set();
   const rows = points.map(p => {
     const [va, vb] = [C.a.speed, C.b.speed].map(v => Math[p.top ? "max" : "min"](...v.slice(Math.max(0, p.i - 8), p.i + 9)));
-    return { value: [X[p.i], p.top ? Math.max(va, vb) : Math.min(va, vb)], label: { show: true, position: p.top ? "top" : "bottom", distance: 3, formatter: `{a|${Math.round(va)}}\n{b|${Math.round(vb)}}`,
-      rich: { a: { color: inkA, fontSize: 11, fontWeight: 600, lineHeight: 12 }, b: { color: inkB, fontSize: 11, fontWeight: 600, lineHeight: 12 } }, textBorderColor: CARD, textBorderWidth: 2 } };
+    return { value: [X[p.i], p.top ? Math.max(va, vb) : Math.min(va, vb)], label: { show: true, position: p.top ? "top" : "bottom", distance: 3, formatter: speedText(Math.round(va), Math.round(vb)),
+      rich: { a: { color: inkA, ...FONT }, b: { color: inkB, ...FONT } }, textBorderColor: CARD, textBorderWidth: 2 } };
   });
+  if (speedsOn) rows.forEach((_, k) => picked.add(k));
   const draw = () => { if (where() >= 0) chart.setOption({ series: [{ id: "speeds", data: rows.filter((_, k) => picked.has(k)) }] }); all.hidden = where() < 0; all.classList.toggle("on", picked.size === rows.length); };
-  const all = button($(".tools", tel), "Speeds", () => { const full = picked.size === rows.length; picked.clear(); if (!full) rows.forEach((_, k) => picked.add(k)); draw(); }, "btn");
+  const all = button($(".tools", tel), "Speeds", () => { speedsOn = picked.size !== rows.length; picked.clear(); if (speedsOn) rows.forEach((_, k) => picked.add(k)); draw(); }, "btn");
   $(".tools", tel).prepend(all);
   chart.getZr().on("click", e => {
     const at = [e.offsetX, e.offsetY], gridIndex = where();
@@ -683,6 +726,8 @@ function ghost(el, C, track, live) {
 
 /* ---------------------------------------------------------------- energy */
 
+// kW of the combustion engine, as in energy.py
+const engineOf = year => year < 2027 ? 400 : year < 2028 ? 420 : 450;
 function energy(grid) {
   const E = [...S.energy.rows].sort((a, b) => a.clip - b.clip), names = E.map(r => r.code), height = 60 + E.length * 26;
   batteryLevels(grid);
@@ -697,7 +742,7 @@ function energy(grid) {
       tooltip: { trigger: "axis", axisPointer: { type: "none" }, formatter: ps => `${esc(driver(ps[0].name).name)}<br>${ps.map(p => `${p.marker}${p.seriesName} <b>${p.value.toFixed(1)} MJ</b>`).join("<br>")}` },
       series: [["Used", "out", "#338ced"], ["Recovered", "in", "#00a888"]].map(([n, k, color]) => ({ type: "bar", name: t(n), color, barWidth: 8, barGap: "25%", itemStyle: { borderRadius: [0, 3, 3, 0] }, data: U.map(r => r[k]), label: { show: true, position: "right", color: SOFT, fontSize: 11, formatter: p => p.value.toFixed(1) } })) },
     data: () => [["Driver", "Used", "Recovered", "Recovered at full throttle"], U.map(r => [tag(r.code), `${r.out.toFixed(1)} MJ`, `${r.in.toFixed(1)} MJ`, `${r.clipIn.toFixed(1)} MJ`])] });
-  card(grid, { title: "How the estimate works", html: `<p class="sub">${t("The teams do not publish the battery data. The power at the wheels is calculated from the acceleration; what the engine (about 400 kW) cannot give must come from the battery, what is missing goes into it. All the cars are assumed to have the same drag and engine: a car with more drag looks like one that uses less battery. Trust the differences along the lap more than the totals, which can be wrong by 1-2 MJ.")}</p><p class="sub">${t("The charge at the start is not public either: a timed lap is assumed to start with a full battery, a race lap with the same charge that it has at the end.")}</p>` });
+  card(grid, { title: "How the estimate works", html: `<p class="sub">${t("The teams do not publish the battery data. The power at the wheels is calculated from the acceleration; what the engine (about {n} kW) cannot give must come from the battery, what is missing goes into it. All the cars are assumed to have the same drag and engine: a car with more drag looks like one that uses less battery. Trust the differences along the lap more than the totals, which can be wrong by 1-2 MJ.", { n: engineOf(S.meta.year) })}</p><p class="sub">${t("The charge at the start is not public either: a timed lap is assumed to start with a full battery, a race lap with the same charge that it has at the end.")}</p>` });
 }
 
 async function batteryLevels(grid) {
@@ -709,11 +754,11 @@ async function batteryLevels(grid) {
   if (S !== from || !el.isConnected) return;
   const codes = D.rows.map(r => r.code), total = D.dist.at(-1), chosen = { get: () => levels ||= new Set(codes.slice(0, 3)), set: v => { levels = v; } };
   let levels = null;
-  const option = () => ({ grid: { left: 58, right: 48, top: 38, bottom: 30 }, xAxis: axis({ type: "value", min: 0, max: total, axisLabel: { formatter: v => `${(v / 1000).toFixed(1)} km` }, axisPointer: { label: { show: false } } }), yAxis: valueAxis({ name: `${t("Battery")} (MJ)`, nameGap: 40, min: 0, max: D.capacity, interval: 1 }),
+  const option = () => ({ grid: { left: 58, right: 48, top: 38, bottom: 30 }, xAxis: axis({ type: "value", min: 0, max: total, axisLabel: { formatter: v => `${(v / 1000).toFixed(1)} km` }, axisPointer: { label: { show: false } } }), yAxis: valueAxis({ name: `${t("Battery")} (MJ)`, nameGap: 40, min: 0, max: Math.ceil(D.capacity), interval: 1 }),
     tooltip: { trigger: "axis", formatter: ps => { const rows = ps.filter(p => p.seriesName.length === 3); return rows.length ? `${(rows[0].value[0] / 1000).toFixed(2)} km<br>${[...rows].sort((a, b) => b.value[1] - a.value[1]).map(p => `${p.marker}${p.seriesName} <b>${p.value[1].toFixed(1)} MJ</b>`).join("<br>")}` : ""; } },
     series: [{ type: "line", data: [], silent: true, markLine: trackLines(total, D.sectors, true) }, ...D.rows.filter(r => chosen.get().has(r.code)).map(r => ({ type: "line", name: r.code, data: r.level.map((v, i) => [D.dist[i], v]), showSymbol: false, color: colorOf(r.code), lineStyle: { width: 2 }, emphasis: { focus: "series" }, endLabel: { show: true, formatter: r.code, color: readable(colorOf(r.code)), fontSize: 12 }, labelLayout: { moveOverlap: "shiftY" } }))] });
   chips(el, () => c.chart.setOption(base(option()), { replaceMerge: ["series"] }), chosen, codes);
-  const c = card(el, { title: "Battery charge along the best lap (estimate)", sub: "Falls when the electric motor pushes, rises when it recharges. Full: 4 MJ, the most the rules allow to use.", height: 360, option: option(),
+  const c = card(el, { title: "Battery charge along the best lap (estimate)", sub: t("Falls when the electric motor pushes, rises when it recharges. Full: {n} MJ, the most the rules allow to use.", { n: D.capacity.toLocaleString(LOCALES[lang]) }), height: 360, option: option(),
     data: () => [["Driver", "Lap", "Lowest", "At the finish"], D.rows.map(r => [tag(r.code), r.lap, `${Math.min(...r.level).toFixed(1)} MJ`, `${r.level.at(-1).toFixed(1)} MJ`])] });
 }
 

@@ -1,0 +1,530 @@
+{
+ "scales": {
+  "downforce": [
+   0.4499,
+   0.751
+  ],
+  "braking": [
+   1.6489,
+   3.0072
+  ],
+  "traction": [
+   0.6626,
+   2.0132
+  ],
+  "tyres": [
+   78.3786,
+   139.652
+  ],
+  "power": [
+   48.2487,
+   69.7332
+  ]
+ },
+ "circuits": {
+  "Austin": {
+   "at": [
+    30.1328,
+    -97.6411
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 3,
+    "traction": 4,
+    "tyres": 3,
+    "power": 2,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 54,
+   "passes": 43,
+   "races": 5,
+   "sc": 2
+  },
+  "Baku": {
+   "at": [
+    40.3725,
+    49.8533
+   ],
+   "marks": {
+    "downforce": 1,
+    "braking": 5,
+    "traction": 5,
+    "tyres": 1,
+    "power": 3,
+    "overtaking": 2,
+    "safety": 3
+   },
+   "power": 58,
+   "passes": 27,
+   "races": 5,
+   "sc": 3
+  },
+  "Barcelona": {
+   "at": [
+    41.57,
+    2.26111
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 3,
+    "traction": 2,
+    "tyres": 5,
+    "power": 4,
+    "overtaking": 3,
+    "safety": 2
+   },
+   "power": 65,
+   "passes": 38,
+   "races": 5,
+   "sc": 1
+  },
+  "Budapest": {
+   "at": [
+    47.5789,
+    19.2486
+   ],
+   "marks": {
+    "downforce": 5,
+    "braking": 3,
+    "traction": 4,
+    "tyres": 4,
+    "power": 2,
+    "overtaking": 2,
+    "safety": 1
+   },
+   "power": 53,
+   "passes": 33,
+   "races": 5,
+   "sc": 0
+  },
+  "Imola": {
+   "at": [
+    44.3439,
+    11.7167
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 4,
+    "traction": 2,
+    "tyres": 3,
+    "power": 5,
+    "overtaking": 3,
+    "safety": 4
+   },
+   "power": 67,
+   "passes": 43,
+   "races": 3,
+   "sc": 2
+  },
+  "Jeddah": {
+   "at": [
+    21.6319,
+    39.1044
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 2,
+    "traction": 1,
+    "tyres": 2,
+    "power": 5,
+    "overtaking": 2,
+    "safety": 5
+   },
+   "power": 72,
+   "passes": 33,
+   "races": 4,
+   "sc": 4
+  },
+  "Kuala Lumpur": {
+   "at": [
+    2.76083,
+    101.738
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 4,
+    "traction": 3,
+    "tyres": 3,
+    "power": 3,
+    "overtaking": 5
+   },
+   "power": 57,
+   "passes": 74
+  },
+  "Las Vegas": {
+   "at": [
+    36.1147,
+    -115.173
+   ],
+   "marks": {
+    "downforce": 1,
+    "braking": 4,
+    "traction": 3,
+    "tyres": 1,
+    "power": 4,
+    "overtaking": 5,
+    "safety": 3
+   },
+   "power": 67,
+   "passes": 77,
+   "races": 4,
+   "sc": 2
+  },
+  "Le Castellet": {
+   "at": [
+    43.2506,
+    5.79167
+   ],
+   "marks": {
+    "downforce": 3,
+    "braking": 1,
+    "traction": 2,
+    "tyres": 3,
+    "power": 3,
+    "overtaking": 2
+   },
+   "power": 59,
+   "passes": 27
+  },
+  "Lusail": {
+   "at": [
+    25.49,
+    51.4542
+   ],
+   "marks": {
+    "downforce": 3,
+    "braking": 1,
+    "traction": 1,
+    "tyres": 3,
+    "power": 5,
+    "overtaking": 2,
+    "safety": 4
+   },
+   "power": 67,
+   "passes": 26,
+   "races": 4,
+   "sc": 3
+  },
+  "Madrid": {
+   "at": [
+    40.46528,
+    -3.61528
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 4,
+    "traction": 4,
+    "tyres": 3,
+    "power": 2,
+    "overtaking": 1
+   },
+   "power": 56,
+   "passes": 10
+  },
+  "Marina Bay": {
+   "at": [
+    1.2914,
+    103.864
+   ],
+   "marks": {
+    "downforce": 5,
+    "braking": 5,
+    "traction": 5,
+    "tyres": 2,
+    "power": 1,
+    "overtaking": 2,
+    "safety": 3
+   },
+   "power": 50,
+   "passes": 27,
+   "races": 5,
+   "sc": 2
+  },
+  "Melbourne": {
+   "at": [
+    -37.8497,
+    144.968
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 3,
+    "traction": 2,
+    "tyres": 3,
+    "power": 5,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 68,
+   "passes": 36,
+   "races": 5,
+   "sc": 3
+  },
+  "Mexico City": {
+   "at": [
+    19.4042,
+    -99.0907
+   ],
+   "marks": {
+    "downforce": 3,
+    "braking": 4,
+    "traction": 4,
+    "tyres": 2,
+    "power": 1,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 46,
+   "passes": 37,
+   "races": 5,
+   "sc": 3
+  },
+  "Miami": {
+   "at": [
+    25.9581,
+    -80.2389
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 3,
+    "traction": 3,
+    "tyres": 2,
+    "power": 3,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 57,
+   "passes": 35,
+   "races": 5,
+   "sc": 3
+  },
+  "Monaco": {
+   "at": [
+    43.7347,
+    7.42056
+   ],
+   "marks": {
+    "downforce": 5,
+    "braking": 5,
+    "traction": 5,
+    "tyres": 2,
+    "power": 1,
+    "overtaking": 1,
+    "safety": 3
+   },
+   "power": 41,
+   "passes": 4,
+   "races": 5,
+   "sc": 3
+  },
+  "Montréal": {
+   "at": [
+    45.5,
+    -73.5228
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 5,
+    "traction": 4,
+    "tyres": 2,
+    "power": 4,
+    "overtaking": 3,
+    "safety": 4
+   },
+   "power": 63,
+   "passes": 37,
+   "races": 5,
+   "sc": 4
+  },
+  "Monza": {
+   "at": [
+    45.6156,
+    9.28111
+   ],
+   "marks": {
+    "downforce": 1,
+    "braking": 3,
+    "traction": 1,
+    "tyres": 2,
+    "power": 5,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 73,
+   "passes": 37,
+   "races": 5,
+   "sc": 2
+  },
+  "Sakhir": {
+   "at": [
+    26.0325,
+    50.5106
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 5,
+    "traction": 4,
+    "tyres": 3,
+    "power": 3,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 58,
+   "passes": 35,
+   "races": 4,
+   "sc": 2
+  },
+  "Shanghai": {
+   "at": [
+    31.3389,
+    121.22
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 3,
+    "traction": 3,
+    "tyres": 3,
+    "power": 2,
+    "overtaking": 3,
+    "safety": 4
+   },
+   "power": 56,
+   "passes": 40,
+   "races": 3,
+   "sc": 2
+  },
+  "Silverstone": {
+   "at": [
+    52.0786,
+    -1.01694
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 1,
+    "traction": 1,
+    "tyres": 3,
+    "power": 4,
+    "overtaking": 2,
+    "safety": 4
+   },
+   "power": 65,
+   "passes": 30,
+   "races": 5,
+   "sc": 4
+  },
+  "Spa-Francorchamps": {
+   "at": [
+    50.4372,
+    5.97139
+   ],
+   "marks": {
+    "downforce": 1,
+    "braking": 2,
+    "traction": 1,
+    "tyres": 3,
+    "power": 4,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 66,
+   "passes": 36,
+   "races": 5,
+   "sc": 3
+  },
+  "Spielberg": {
+   "at": [
+    47.2197,
+    14.7647
+   ],
+   "marks": {
+    "downforce": 2,
+    "braking": 4,
+    "traction": 2,
+    "tyres": 4,
+    "power": 4,
+    "overtaking": 3,
+    "safety": 3
+   },
+   "power": 64,
+   "passes": 36,
+   "races": 5,
+   "sc": 2
+  },
+  "Suzuka": {
+   "at": [
+    34.8431,
+    136.541
+   ],
+   "marks": {
+    "downforce": 3,
+    "braking": 1,
+    "traction": 1,
+    "tyres": 4,
+    "power": 4,
+    "overtaking": 2,
+    "safety": 4
+   },
+   "power": 66,
+   "passes": 30,
+   "races": 5,
+   "sc": 4
+  },
+  "São Paulo": {
+   "at": [
+    -23.7036,
+    -46.6997
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 4,
+    "traction": 3,
+    "tyres": 4,
+    "power": 2,
+    "overtaking": 4,
+    "safety": 4
+   },
+   "power": 56,
+   "passes": 45,
+   "races": 5,
+   "sc": 4
+  },
+  "Yas Island": {
+   "at": [
+    24.4672,
+    54.6031
+   ],
+   "marks": {
+    "downforce": 3,
+    "braking": 4,
+    "traction": 2,
+    "tyres": 4,
+    "power": 4,
+    "overtaking": 4,
+    "safety": 1
+   },
+   "power": 64,
+   "passes": 47,
+   "races": 5,
+   "sc": 0
+  },
+  "Zandvoort": {
+   "at": [
+    52.3888,
+    4.54092
+   ],
+   "marks": {
+    "downforce": 4,
+    "braking": 2,
+    "traction": 3,
+    "tyres": 4,
+    "power": 3,
+    "overtaking": 3,
+    "safety": 4
+   },
+   "power": 57,
+   "passes": 34,
+   "races": 5,
+   "sc": 4
+  }
+ }
+}

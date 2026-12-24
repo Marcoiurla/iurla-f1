@@ -27,7 +27,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import analysis, data, engineer, longruns, preview, season
+from . import analysis, circuits, data, engineer, longruns, preview, season
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("iurla_f1")
@@ -216,6 +216,18 @@ def prepare_latest():
         logger.exception("Latest event not prepared")
 
 
+def keep_season():
+    """Statistics of every season always ready, those of the current one never older than an hour or so."""
+    while True:
+        try:
+            year = data.now().year
+            for y in range(year, data.FIRST_YEAR - 1, -1):      # the past ones are downloaded only the first time
+                season.get(y, DATA_DIR, year)
+        except Exception as e:
+            logger.warning("Season not ready: %s", e)
+        time.sleep(1800)
+
+
 @asynccontextmanager
 async def lifespan(_):
     data.setup()
@@ -223,6 +235,7 @@ async def lifespan(_):
         threading.Thread(target=prepare_latest, daemon=True).start()
     if os.environ.get("WATCH", "1") == "1":
         threading.Thread(target=watch, daemon=True).start()
+        threading.Thread(target=keep_season, daemon=True).start()
     yield
 
 
@@ -252,7 +265,7 @@ def get_calendar(year: int | None = None):
 
 @app.get("/api/session/{year}/{round_number}/{code}")
 def get_session(year: int, round_number: int, code: str):
-    if not re.fullmatch(r"FP[123]|S?Q|R|S", code) or not 1 <= round_number <= 30:
+    if not re.fullmatch(r"FP[1-5]|S?Q|R|S", code) or not (1 <= round_number <= 30 or data.TEST < round_number < 100):
         raise HTTPException(404, "Unknown session")
     path = DATA_DIR / key_of(year, round_number, code) / "summary.json.gz"
     if path.exists():
@@ -281,7 +294,7 @@ def get_session(year: int, round_number: int, code: str):
 def get_compare(year: int, round_number: int, code: str, a: str, b: str, other: str | None = None):
     """Compare two laps, written as DRIVER:LAP (for example VER:12). `other` (YEAR:ROUND) takes the
     second lap from the same session of another year."""
-    if not re.fullmatch(r"FP[123]|S?Q|R|S", code):
+    if not re.fullmatch(r"FP[1-5]|S?Q|R|S", code):
         raise HTTPException(404, "Unknown session")
     return remembered((year, round_number, code, a, b, other), lambda: compare_laps(year, round_number, code, a, b, other))
 
@@ -316,7 +329,7 @@ def compare_laps(year, round_number, code, a, b, other):
 @app.get("/api/battery/{year}/{round_number}/{code}")
 def get_battery(year: int, round_number: int, code: str):
     """Estimated charge of the battery along the best lap of every driver."""
-    if not re.fullmatch(r"FP[123]|S?Q|R|S", code):
+    if not re.fullmatch(r"FP[1-5]|S?Q|R|S", code):
         raise HTTPException(404, "Unknown session")
     key = key_of(year, round_number, code)
 
@@ -349,6 +362,9 @@ def get_preview(year: int, round_number: int, code: str):
         found = data.find_session(year, round_number, code)
         if not found:
             raise HTTPException(404, "Unknown session")
+        if round_number > data.TEST:
+            event, info = found
+            return {"test": True, "event": event["event"], "location": event["location"]}
         result = preview.build(year, *found, saved, request_build)
     except HTTPException:
         raise
@@ -360,12 +376,31 @@ def get_preview(year: int, round_number: int, code: str):
     return result
 
 
+@app.get("/api/circuit/{year}/{round_number}")
+def get_circuit(year: int, round_number: int):
+    """Characteristics of the circuit and, from the Monday of the race week, the weather forecast."""
+    try:
+        event = next((e for e in data.calendar(year) if e["round"] == round_number), None) \
+            if data.FIRST_YEAR <= year <= data.now().year + 1 else None
+        if not event:
+            raise HTTPException(404, "Unknown session")
+        session = None
+        if circuits.place_of(event) not in circuits.TABLE["circuits"]:
+            session = next((e[:2] for c in ("Q", "FP3", "FP2", "FP1") if (e := in_memory(key_of(year, round_number, c)))), None)
+        return {"marks": circuits.ratings(event, session), "weather": circuits.weather(year, event)}
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Circuit %s %s", year, round_number)
+        raise HTTPException(503, "The server did not answer. Please try again.")
+
+
 @app.get("/api/season/{year}")
 def get_season(year: int):
     if not data.FIRST_YEAR <= year <= data.now().year + 1:
         raise HTTPException(404, "Year not available")
     try:
-        result = season.build(year)
+        result = season.get(year, DATA_DIR, data.now().year)
     except Exception:
         logger.exception("Season %s", year)
         raise HTTPException(503, "The season statistics are not available right now.")

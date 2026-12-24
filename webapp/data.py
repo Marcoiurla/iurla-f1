@@ -18,6 +18,7 @@ logger = logging.getLogger("iurla_f1")
 ROOT = Path(__file__).resolve().parent.parent
 FASTF1_CACHE = Path(os.environ.get("FASTF1_CACHE", ROOT / "cache"))
 FIRST_YEAR = 2022
+TEST = 90                  # the pre-season tests are the "rounds" 91, 92...
 
 GP_LABELS = {
     "Emilia Romagna Grand Prix": "Imola", "British Grand Prix": "Silverstone",
@@ -99,8 +100,9 @@ _no_schedule = {}              # year -> (time, error)
 _schedule_lock = threading.Lock()
 # expected length in minutes: after this time the server starts looking for the data
 MINUTES = {"R": 120, "S": 60, "Q": 60, "SQ": 45}
+TEST_MINUTES = 570
 # the same circuit changed name in the schedules
-SAME_PLACE = {"Miami Gardens": "Miami", "Monte Carlo": "Monaco", "Yas Marina": "Yas Island"}
+SAME_PLACE = {"Miami Gardens": "Miami", "Monte Carlo": "Monaco", "Yas Marina": "Yas Island", "Bahrain": "Sakhir"}
 
 
 def now():
@@ -136,8 +138,18 @@ def schedule(year):
 
 
 def _download_schedule(year):
-    events = []
-    for _, e in fastf1.get_event_schedule(year, include_testing=False).iterrows():
+    events, table = [], fastf1.get_event_schedule(year)
+    tests = table[table["EventFormat"] == "testing"]
+    # a test without data still counts in the numbers of FastF1
+    tests = [(i + 1, e) for i, (_, e) in enumerate(tests.iterrows()) if e["F1ApiSupport"]]
+    for number, e in tests:
+        days = [(f"FP{i}", f"Day {i}", e[f"Session{i}DateUtc"].to_pydatetime())
+                for i in range(1, 6) if not pd.isna(e[f"Session{i}DateUtc"])]      # four from 2027
+        if days:
+            name = f"Test {number}" if len(tests) > 1 else "Test"
+            events.append(({"round": TEST + number, "gp": name, "event": f"Pre-Season {name}",
+                            "location": SAME_PLACE.get(e["Location"], e["Location"]), "country": e["Country"]}, days))
+    for _, e in table[table["EventFormat"] != "testing"].iterrows():
         sessions = [(SESSION_CODES[e[f"Session{i}"]], e[f"Session{i}"], e[f"Session{i}DateUtc"].to_pydatetime())
                     for i in range(1, 6)
                     if e[f"Session{i}"] in SESSION_CODES and not pd.isna(e[f"Session{i}DateUtc"])]
@@ -194,14 +206,22 @@ def same_circuit(year, round_number, code):
     out = []
     for y in range(now().year, FIRST_YEAR - 1, -1):
         for event in calendar(y) if y != year else []:
-            if SAME_PLACE.get(event["location"], event["location"]) == place:
+            if (event["round"] > TEST) == (round_number > TEST) and SAME_PLACE.get(event["location"], event["location"]) == place:
                 out += [{"year": y, "round": event["round"], "gp": event["gp"]}
                         for s in event["sessions"] if s["code"] == code and not s.get("upcoming")]
     return out
 
 
 def expected_end(info):
-    return datetime.fromisoformat(info["date"]) + timedelta(minutes=MINUTES.get(info["code"], 60))
+    minutes = TEST_MINUTES if info["name"].startswith("Day") else MINUTES.get(info["code"], 60)
+    return datetime.fromisoformat(info["date"]) + timedelta(minutes=minutes)
+
+
+def open_session(year, round_number, name):
+    """The FastF1 session: a test is asked by number of the test and of the day ("Day 2")."""
+    if round_number > TEST:
+        return fastf1.get_testing_session(year, round_number - TEST, int(name[-1]))
+    return fastf1.get_session(year, round_number, name)
 
 
 _archive = {}
@@ -217,7 +237,7 @@ def archive_ready(year, round_number, name):
     ready = False
     try:
         sign_in()
-        path = fastf1.get_session(year, round_number, name).api_path
+        path = open_session(year, round_number, name).api_path
         with fastf1.Cache.disabled():
             r = fastf1.Cache.requests_get(_api.base_url + path + _api.pages["archive_status"], headers=_api.headers)
         ready = r.status_code == 200 and b"Complete" in r.content
@@ -230,7 +250,7 @@ def archive_ready(year, round_number, name):
 def load(year, round_number, name, fresh=False):
     """Download a session. `fresh`: ignore the files saved by FastF1."""
     error = sign_in()
-    session = fastf1.get_session(year, round_number, name)
+    session = open_session(year, round_number, name)
     if fresh:
         with fastf1.Cache.disabled():
             session.load()
