@@ -80,6 +80,9 @@ tr:last-child td { border-bottom: 0; }
 .profile td.l { white-space: normal; } .profile th:not(.l) { font-size: 16px; font-weight: 700; color: var(--a); } .profile th:last-child { color: var(--b); } .profile th:not(.l) { padding-right: 18px; }
 .win, .lose, .even { display: inline-block; min-width: 84px; padding: 1px 8px; border-radius: 5px; }
 .win { background: rgba(83, 197, 86, .2); color: #6fdc72; font-weight: 700; } .lose { background: rgba(255, 123, 123, .13); color: #ff8f8f; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 28px; margin-bottom: 12px; }
+.facts p { margin: 0; font-size: 14px; color: var(--soft); } .facts strong { display: block; color: var(--ink); }
+.stints tbody tr:not(:first-child):has(.tag) td { border-top: 2px solid rgba(255, 255, 255, .6); } .stints :is(th, td):nth-child(n+4) { padding-right: 18px; } .stints td:nth-child(n+4) { padding-right: 10px; }
 .best { background: rgba(152, 135, 239, .28); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -139,6 +142,7 @@ footer a { display: inline-flex; align-items: center; gap: 6px; }
   .wide { display: none; }
   .profile th, .profile td { padding-left: 5px; padding-right: 5px; } .profile th:not(.l) { padding-right: 11px; } .win, .lose, .even { min-width: 0; padding: 1px 6px; }
   .tight th, .tight td { padding-left: 3px; padding-right: 3px; font-size: 12.5px; }
+  .stints .tight th { white-space: normal; vertical-align: bottom; font-size: 11px; } .stints .tight td { font-size: 12px; } .stints .tight :is(th, td) { padding-left: 2px; padding-right: 2px; } .stints .tight th:nth-child(n+4) { padding-right: 8px; }
   main { padding: 16px 12px; } .top { padding: 10px 12px; } .card { padding: 14px 12px; }
   .podium { width: 100%; } .podium div { flex: 1; grid-template-columns: 1fr; padding: 6px; } .podium img, .podium i { display: none; }
   .side img { display: none; } .side { min-height: 0; } .side .time { font-size: 18px; } .gap { font-size: 18px; } .versus { gap: 8px; }

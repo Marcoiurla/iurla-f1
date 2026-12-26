@@ -332,7 +332,7 @@ async function circuitCards(grid, year, round) {
 
 const lapsOf = (code, from = S) => { const L = from.laps, i = from.drivers.findIndex(d => d.code === code); return L.d.flatMap((d, k) => d === i ? [k] : []).sort((a, b) => L.n[a] - L.n[b]); };
 
-const forRace = { get: () => shown ||= new Set(S.drivers.slice(0, 6).map(d => d.code)), set: v => { shown = v; } };
+const forRace = { get: () => shown ||= new Set(S.drivers.slice(0, 3).map(d => d.code)), set: v => { shown = v; } };
 function chips(grid, redraw, chosen = forRace, list = S.drivers.map(d => d.code)) {
   const el = document.createElement("div");
   el.className = "chips"; el.style.gridColumn = "span 12"; el.style.margin = 0;
@@ -368,6 +368,33 @@ const perDriver = (get, format) => () => {
   return [["Lap", ...codes], range(S.meta.laps).map(i => [i + 1, ...maps.map(m => m.get(i + 1) == null ? "–" : format(m.get(i + 1)))])];
 };
 
+// the stints of the selected drivers, clean laps only
+function stintRows() {
+  const L = S.laps, mean = v => v.reduce((a, b) => a + b) / v.length, median = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  return S.drivers.flatMap(({ code }) => !shown.has(code) ? [] : S.stints.filter(s => s.code === code).sort((a, b) => a.from - b.from).map(s => {
+    const mine = lapsOf(code).filter(k => L.ok[k] && L.t[k] && L.n[k] >= s.from && L.n[k] <= s.to), n = mine.length;
+    let wear = null;
+    if (n >= 8 && ["SOFT", "MEDIUM", "HARD"].includes(s.c)) {       // on a wet track the times follow the water, not the tyres
+      const x = mine.map(k => L.n[k]), y = mine.map(k => L.t[k] + S.meta.fuel * L.n[k]), mx = mean(x), my = mean(y);
+      wear = x.reduce((a, v, i) => a + (v - mx) * (y[i] - my), 0) / x.reduce((a, v) => a + (v - mx) ** 2, 0);
+    }
+    return { ...s, n, median: n >= 3 ? median(mine.map(k => L.t[k])) : null, wear };
+  }).filter(r => r.median != null || r.to - r.from > 2));       // one or two laps behind the safety car are not a stint
+}
+function stintAnalysis() {
+  const R = stintRows(), least = (rows, key) => rows.filter(r => r[key] != null).sort((a, b) => a[key] - b[key])[0], notes = [];
+  const fast = least(R, "median"), kind = least(R, "wear");
+  if (!R.length) return `<p class="sub">${t(shown.size ? "Not enough clean laps in this session." : "Choose at least one driver.")}</p>`;
+  const where = r => ({ name: esc(driver(r.code).name), from: r.from, to: r.to, tyre: tyreName(r.c) });
+  if (fast) notes.push(["Fastest stint", t("{name}, laps {from}–{to} on {tyre}: median {time}.", { ...where(fast), time: lapTime(fast.median) })]);
+  if (kind) notes.push(["Lowest degradation", t("{name}, laps {from}–{to} on {tyre}: {gap} s per lap.", { ...where(kind), gap: signed(kind.wear) })]);
+  const stops = [...new Set(R.map(r => r.code))].flatMap(c => { const p = S.pits.filter(p => p.code === c).map(p => p.lap); return p.length ? [[c, Math.min(...p)]] : []; }).sort((a, b) => a[1] - b[1]), last = stops.at(-1);
+  if (last && last[1] > stops[0][1]) notes.push(["First pit stop", t("{name} on lap {n}, {other} not before lap {m}.", { name: esc(driver(stops[0][0]).name), n: stops[0][1], other: esc(driver(last[0]).name), m: last[1] })]);
+  const mark = (text, best) => `<span class="${best ? "win" : "even"}">${text}</span>`;
+  return (notes.length ? `<div class="facts">${notes.map(([a, b]) => `<p><strong>${t(a)}</strong>${b}</p>`).join("")}</div>` : "")
+    + `<div class="tight">${table(["Driver", "Tyre", "Laps", "Median", "Degradation"], R.map((r, i) => [R[i - 1]?.code === r.code ? "" : tag(r.code), tyre(r.c), `${r.from}–${r.to}`, mark(lapTime(r.median), r === fast), mark(signed(r.wear), r === kind)]), 2)}</div>`;
+}
+
 function story(grid) {
   const L = S.laps, end = {};
   L.n.forEach((n, k) => { if (L.end[k] != null) (end[n] ||= {})[L.d[k]] = L.end[k]; });
@@ -380,20 +407,22 @@ function story(grid) {
   const options = {
     position: () => ({ grid: lapGrid, tooltip: byLap(v => `P${v}`), xAxis: { ...lapAxis(), min: 0 }, yAxis: valueAxis({ inverse: true, min: 1, max: S.drivers.length, interval: 3, axisLabel: { formatter: "P{value}" } }), dataZoom: zoom, series: lines(position) }),
     gap: () => ({ grid: lapGrid, tooltip: byLap(v => `${signed(v)} s`), xAxis: lapAxis(), yAxis: valueAxis({ inverse: true, axisLabel: { formatter: v => `${signed(v, 0)} s` } }), dataZoom: zoom, series: lines(gap) }),
-    time: () => ({ grid: lapGrid, tooltip: byLap(lapTime), xAxis: lapAxis(), yAxis: valueAxis({ min: Math.floor(low - .5), max: Math.ceil(high + 1.5), axisLabel: { formatter: v => lapTime(v).slice(0, -2) } }), dataZoom: zoom, series: lines(time, { clip: true, endLabel: { show: false } }) }),
+    time: () => ({ grid: lapGrid, tooltip: byLap(lapTime), xAxis: lapAxis(), yAxis: valueAxis({ min: Math.floor(low - .5), max: Math.ceil(high + 1.5), axisLabel: { formatter: v => lapTime(v).slice(0, -2) } }), dataZoom: zoom, series: lines(time, { clip: true, ...(shown.size > 6 ? { endLabel: { show: false } } : {}) }) }),
   };
-  const redraw = () => cards.forEach(([el, k]) => el.chart.setOption(base(options[k]()), { replaceMerge: ["series"] }));
+  const redraw = () => { cards.forEach(([el, k]) => el.chart.setOption(base(options[k]()), { replaceMerge: ["series"] })); stints.innerHTML = stintAnalysis(); };
   chips(grid, redraw);
+  const timeCard = card(grid, { title: "Lap times", sub: "Click the names above to choose the drivers. Pit stop and safety car laps go off the top of the chart.", height: 420, option: options.time(), data: perDriver(time, lapTime) });
+  const stints = $(".stints", card(grid, { title: "Stint analysis", sub: t("Clean laps only. Median: the typical lap time of the stint. Degradation: seconds lost per lap, fuel effect removed (assumed {n} s/lap). Green: the best.", { n: S.meta.fuel }), html: `<div class="stints">${stintAnalysis()}</div>` }));
   const cards = [
-    [card(grid, { title: "Positions", sub: "Lap by lap. Click the names above to choose the drivers.", height: 460, option: options.position(), data: perDriver(position, v => v) }), "position"],
+    [timeCard, "time"],
+    [card(grid, { title: "Positions", sub: "Lap by lap", height: 460, option: options.position(), data: perDriver(position, v => v) }), "position"],
     [card(grid, { title: "Gap", sub: "Seconds to the reference driver at the end of every lap. Lower on the chart: further behind.", height: 420, option: options.gap(), data: perDriver(gap, v => signed(v)) }), "gap"],
-    [card(grid, { title: "Lap times", sub: "Pit stop and safety car laps go off the top of the chart.", height: 380, option: options.time(), data: perDriver(time, lapTime) }), "time"],
   ];
   const pick = document.createElement("select");
   pick.setAttribute("aria-label", t("Reference driver"));
   pick.innerHTML = S.drivers.map(d => `<option value="${d.code}">vs ${d.code}</option>`).join("");
   pick.onchange = () => { ref = pick.value; redraw(); };
-  $(".tools", cards[1][0]).prepend(pick);
+  $(".tools", cards[2][0]).prepend(pick);
 }
 
 function pace(grid) {
