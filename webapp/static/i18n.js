@@ -197,7 +197,7 @@ const WORDS = {
   "Lateral (g)": ["Laterale (g)", "Lateral (g)", "Latérale (g)", "Quer (g)"],
   "Longitudinal (g)": ["Longitudinale (g)", "Longitudinal (g)", "Longitudinale (g)", "Längs (g)"],
   "Lap profile": ["Profilo del giro", "Perfil de la vuelta", "Profil du tour", "Rundenprofil"],
-  "Percentages of the lap time": ["Percentuali del tempo sul giro", "Porcentajes del tiempo de vuelta", "Pourcentages du temps au tour", "Anteile an der Rundenzeit"],
+  "Green: better. Red: worse. No colour: almost equal, or not a matter of better or worse. Percentages of the lap time.": ["Verde: meglio. Rosso: peggio. Senza colore: quasi uguali, o dato che non dice chi va meglio. Percentuali del tempo sul giro.", "Verde: mejor. Rojo: peor. Sin color: casi iguales, o un dato que no indica quién va mejor. Porcentajes del tiempo de vuelta.", "Vert : mieux. Rouge : moins bien. Sans couleur : presque égal, ou donnée qui ne dit pas qui est meilleur. Pourcentages du temps au tour.", "Grün: besser. Rot: schlechter. Ohne Farbe: fast gleich, oder ein Wert, der nicht zeigt, wer besser ist. Prozent der Rundenzeit."],
   "Minimum speed": ["Velocità minima", "Velocidad mínima", "Vitesse minimale", "Mindestgeschwindigkeit"],
   "Full throttle": ["Pieno gas", "A fondo", "Plein gaz", "Vollgas"],
   "Braking": ["In frenata", "Frenando", "Au freinage", "Bremsen"],

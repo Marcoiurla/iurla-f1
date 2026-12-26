@@ -630,9 +630,14 @@ async function duel(grid, q) {
     option: { legend: { top: 0, left: 0, textStyle: { color: SOFT }, icon: "circle" }, grid: { left: 48, right: 14, top: 36, bottom: 44 }, tooltip: { formatter: p => `${p.seriesName}<br>${t("Lateral (g)")} ${p.value[0]}<br>${t("Longitudinal (g)")} ${p.value[1]}` },
       xAxis: valueAxis({ name: "Lateral (g)", min: -reach, max: reach }), yAxis: valueAxis({ name: "Longitudinal (g)", nameGap: 32 }),
       series: [[na, C.a, ca], [nb, C.b, cb]].map(([name, x, color]) => ({ type: "scatter", name, symbolSize: 5, itemStyle: { color, opacity: .65 }, data: x.lat.map((v, i) => [v, x.lon[i]]) })) } });
-  const st = [["Top speed", "top", " km/h"], ["Minimum speed", "min", " km/h"], ["Full throttle", "full", "%"], ["Braking", "brake", "%"], ["Coasting", "coast", "%"], ["Gear changes", "shifts", ""]];
-  card(grid, { title: "Lap profile", sub: "Percentages of the lap time", html: table(["", na, nb], [...st.map(([n, k, u]) => [t(n), `${C.a.stats[k]}${u}`, `${C.b.stats[k]}${u}`]),
-    ...(power ? [["Speed lost at full throttle", "clip", " s"], ["Battery used (estimate)", "out", " MJ"], ["Battery recovered (estimate)", "in", " MJ"]].map(([n, k, u]) => [t(n), ...[C.a, C.b].map(x => x.energy ? `${x.energy[k]}${u}` : "–")]) : [])]) });
+  // [name, key, unit, what is better: 1 more, -1 less, nothing when it does not say who is better, smallest gap that counts]
+  const st = [["Top speed", "top", " km/h", 1, 1], ["Minimum speed", "min", " km/h", 1, 1], ["Full throttle", "full", "%", 1, .5], ["Braking", "brake", "%", -1, .5], ["Coasting", "coast", "%", -1, .5], ["Gear changes", "shifts", ""]];
+  const profile = ([n, k, u, better, least], va, vb) => {
+    const gap = better && va != null && vb != null ? (va - vb) * better : 0, clear = better && Math.abs(gap) >= least - 1e-6;
+    return [t(n), ...[[va, gap], [vb, -gap]].map(([v, g]) => ({ cls: "", html: `<span class="${!clear ? "even" : g > 0 ? "win" : "lose"}">${v == null ? "–" : `${v}${u}`}</span>` }))];
+  };
+  card(grid, { title: "Lap profile", sub: "Green: better. Red: worse. No colour: almost equal, or not a matter of better or worse. Percentages of the lap time.", html: `<div class="profile" style="--a:${readable(ca)};--b:${readable(cb)}">${table(["", na, nb], [...st.map(r => profile(r, C.a.stats[r[1]], C.b.stats[r[1]])),
+    ...(power ? [["Speed lost at full throttle", "clip", " s", -1, .2], ["Battery used (estimate)", "out", " MJ"], ["Battery recovered (estimate)", "in", " MJ"]].map(r => profile(r, C.a.energy?.[r[1]], C.b.energy?.[r[1]])) : [])])}</div>` });
 }
 
 const others = new Map();
