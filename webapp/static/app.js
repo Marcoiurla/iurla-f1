@@ -251,6 +251,9 @@ function fillPickers(event, session) {
 }
 $(".brand").innerHTML = `${esc(SITE[0])} <b>${esc(SITE[1])}</b>`;
 $("#lang").innerHTML = Object.entries(LANGUAGES).map(([k, name]) => `<option value="${k}" title="${name}" ${k === lang ? "selected" : ""}>${k.toUpperCase()}</option>`).join("");
+// the message of the floating Buy Me a Coffee button: the widget reads it when it starts, after this file
+const widget = $("[data-name=BMC-Widget]");
+if (widget) widget.dataset.message = t(widget.dataset.message);
 $("#lang").onchange = e => { setLanguage(e.target.value); route(); };
 $("#year").onchange = e => go(document.body.classList.contains("season") ? `season/${e.target.value}` : e.target.value);
 $("#gp").onchange = e => go(`${calendar.year}/${e.target.value}`);

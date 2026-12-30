@@ -42,6 +42,7 @@ const WORDS = {
   "Sprint": ["Sprint", "Sprint", "Sprint", "Sprint"],
   "Sprint Qualifying": ["Qualifica Sprint", "Clasificación Sprint", "Qualifications Sprint", "Sprint-Qualifying"],
   "Sprint Shootout": ["Qualifica Sprint", "Clasificación Sprint", "Qualifications Sprint", "Sprint-Qualifying"],
+  "Thank you for visiting. You can now support me.": ["Grazie per la visita. Se vuoi, puoi sostenermi.", "Gracias por tu visita. Si quieres, puedes apoyarme.", "Merci de votre visite. Si vous le souhaitez, vous pouvez me soutenir.", "Danke für deinen Besuch. Wenn du magst, kannst du mich unterstützen."],
   "Made by Marco Iurlandino": ["Creato da Marco Iurlandino", "Creado por Marco Iurlandino", "Créé par Marco Iurlandino", "Erstellt von Marco Iurlandino"],
   "Unofficial site, not associated with Formula 1. F1 and related marks are trademarks of Formula One Licensing B.V.": ["Sito non ufficiale, non associato alla Formula 1. F1 e i marchi collegati sono di proprietà di Formula One Licensing B.V.", "Sitio no oficial, no asociado a la Fórmula 1. F1 y las marcas relacionadas son propiedad de Formula One Licensing B.V.", "Site non officiel, non associé à la Formule 1. F1 et les marques associées appartiennent à Formula One Licensing B.V.", "Inoffizielle Website ohne Verbindung zur Formel 1. F1 und zugehörige Marken gehören Formula One Licensing B.V."],
   // states
