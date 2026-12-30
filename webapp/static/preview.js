@@ -71,3 +71,5 @@ async function showPreview(year, event, session, id) {
     if (id === visit) route();
   }
 }
+
+route();   // the start: here, in the last file of the site, so that nothing waits for the outside widget

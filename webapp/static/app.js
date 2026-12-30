@@ -910,4 +910,3 @@ async function showSeason(year, id) {
 let resizing;
 addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => charts.forEach(c => c.resize()), 120); });
 addEventListener("hashchange", route);
-addEventListener("DOMContentLoaded", route);
