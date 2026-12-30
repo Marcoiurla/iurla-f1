@@ -532,6 +532,7 @@ const trackLines = (total, sectors, names, from = S) => ({ silent: true, symbol:
 /* Charts of the telemetry: key, name, height, unit, vertical axis */
 const CHARTS = [
   ["delta", "Gap", 140, "s", { splitNumber: 2 }],
+  ["sections", "Straights and corners", 46, "", {}],
   ["speed", "Speed", 265, "km/h", { interval: 50 }],
   ["throttle", "Throttle", 105, "%", { min: 0, max: 100, interval: 50 }],
   ["brake", "Brake", 50, "", { min: 0, max: 100, axisLabel: { show: false }, splitLine: { show: false } }],
@@ -564,7 +565,9 @@ async function duel(grid, q) {
     <select data-s="${cls}" data-k="lap" aria-label="${t("Lap")}">${lapsOf(x.code, x.from).filter(k => L.t[k]).map(k => `<option value="${L.n[k]}" ${L.n[k] === x.lap ? "selected" : ""}>${t("Lap")} ${L.n[k]}${L.n[k] === fastest[x.code] ? ` (${t("best")})` : ""}</option>`).join("")}</select>${cls === "b" ? `<select data-s="b" data-k="year" aria-label="${t("Year")}"><option value="${O === S ? "" : `${O.meta.year}:${O.meta.round}`}">${O.meta.year}</option></select>` : ""}</div></div></div>`; };
   const top = document.createElement("section");
   top.className = "card";
-  top.innerHTML = `<div class="versus">${side(A, ta, "a", ca)}<div class="gap">${diff == null ? "vs" : `${Math.abs(diff).toFixed(3)} s`}<small>${diff == null ? "" : diff === 0 ? t("same time") : `<span style="color:${readable(diff > 0 ? ca : cb)}">${esc(t("{a} faster", { a: label(diff > 0 ? A : B) }))}</span>`}</small></div>${side(B, tb, "b", cb)}</div>`;
+  top.innerHTML = `<div class="versus">${side(A, ta, "a", ca)}<div class="gap">${diff == null ? "vs" : `${Math.abs(diff).toFixed(3)} s`}<small>${diff == null ? "" : diff === 0 ? t("same time") : `<span style="color:${readable(diff > 0 ? ca : cb)}">${esc(t("{a} faster", { a: label(diff > 0 ? A : B) }))}</span>`}</small></div>${side(B, tb, "b", cb)}</div>
+    ${ta.s && tb.s ? `<div class="sectors">${range(3).map(i => { const [x, y] = [ta.s[i], tb.s[i]], d = x == null || y == null ? 0 : y - x, value = (v, wins, c) => `<span ${wins ? `class="first" style="color:${readable(c)}"` : ""}>${v == null ? "–" : v.toFixed(3)}</span>`;
+      return `<div>${value(x, d > 0, ca)}<b title="${t(`Sector ${i + 1}`)}">S${i + 1}<small ${d ? `style="color:${readable(d > 0 ? ca : cb)}"` : ""}>${d ? `${Math.abs(d).toFixed(3)} s` : "="}</small></b>${value(y, d < 0, cb)}</div>`; }).join("")}</div>` : ""}`;
   grid.append(top);
   // quick choices: the first two of the session, or two team-mates, with their best laps
   const quick = document.createElement("div"), firstTwo = codes.slice(0, 2), isBest = (x, y) => O === S && A.code === x && B.code === y && A.lap === best[x] && B.lap === best[y];
@@ -594,11 +597,14 @@ async function duel(grid, q) {
   const swap = diff < 0, [ref, chaser, refColor, chaserColor] = swap ? [nb, na, cb, ca] : [na, nb, ca, cb], gaps = swap ? C.delta.map(v => 0 - v) : C.delta;
 
   const power = C.a.level || C.b.level, warn = Math.abs(C.lengths[1] / C.lengths[0] - 1) > .015;
-  const usable = CHARTS.filter(([k]) => k === "delta" || C.a[k] || C.b[k]), sides = [[na, C.a, ca], [nb, C.b, cb]];
+  const sections = lapSections(C, total);
+  const usable = CHARTS.filter(([k]) => k === "delta" || k === "sections" || C.a[k] || C.b[k]), sides = [[na, C.a, ca], [nb, C.b, cb]];
   const active = () => { const list = usable.filter(([k]) => !hidden.has(k)); return list.length ? list : usable.slice(0, 2); };
   const speeds = [...C.a.speed, ...C.b.speed], limits = { speed: { min: Math.floor((Math.min(...speeds) - 45) / 50) * 50, max: Math.ceil((Math.max(...speeds) + 35) / 50) * 50 }, level: { max: Math.ceil(C.capacity) } };
   const HEADROOM = 52, FOOT = 60, SPACE = 18, heightOf = list => HEADROOM + FOOT + list.reduce((h, r) => h + r[2] + SPACE, -SPACE);
   const zip = v => X.map((x, i) => [x, v[i]]);
+  // who gains, in the colour of the driver: a positive value is for the first one
+  const gained = (v, digits) => Math.abs(v) < .005 ? t("no difference") : `<b style="color:${readable(v > 0 ? ca : cb)}">${t("{name} gains {gap} s", { name: esc(v > 0 ? na : nb), gap: Math.abs(v).toFixed(digits) })}</b>`;
   const telemetry = () => {
     const list = active(), every = range(list.length); let y = HEADROOM;
     const boxes = list.map(r => { const g = { left: 62, right: 14, top: y, height: r[2] }; y += r[2] + SPACE; return g; });
@@ -606,12 +612,12 @@ async function duel(grid, q) {
     const speedAt = list.findIndex(([k]) => k === "speed");
     return { animation: false, legend: { top: 0, left: 0, data: [na, nb], textStyle: { color: INK }, icon: "roundRect", itemHeight: 4, selectedMode: false }, grid: boxes,
       axisPointer: { link: [{ xAxisIndex: "all" }], lineStyle: { color: SOFT } },
-      tooltip: { trigger: "axis", transitionDuration: 0, formatter: ps => { const i = ps[0].dataIndex; return `${(X[i] / 1000).toFixed(2)} km<br>${t("Gap")} ${esc(chaser)} <b>${signed(gaps[i])} s</b><br>${sides.map(([n, x, c]) => `<i class="tag" style="--c:${c}"></i>${esc(n)} <b>${Math.round(x.speed[i])} km/h</b>, ${t("gear {n}", { n: x.gear[i] })}, ${t("throttle {n}%", { n: x.throttle[i] })}${x.brake[i] ? `, ${t("braking")}` : ""}${x.level ? `, ${t("battery {n} MJ", { n: x.level[i].toFixed(1) })} (${signed(x.battery[i], 0)} kW)` : ""}`).join("<br>")}`; } },
+      tooltip: { trigger: "axis", transitionDuration: 0, formatter: ps => { const i = Math.max(0, Math.min(X.length - 1, Math.round(ps[0].axisValue / total * (X.length - 1)))), s = sections.find(s => i < s.to) || sections.at(-1); return `${(X[i] / 1000).toFixed(2)} km<br>${s.name}: ${gained(s.gain, 2)}<br>${t("Gap")} ${esc(chaser)} <b>${signed(gaps[i])} s</b><br>${sides.map(([n, x, c]) => `<i class="tag" style="--c:${c}"></i>${esc(n)} <b>${Math.round(x.speed[i])} km/h</b>, ${t("gear {n}", { n: x.gear[i] })}, ${t("throttle {n}%", { n: x.throttle[i] })}${x.brake[i] ? `, ${t("braking")}` : ""}${x.level ? `, ${t("battery {n} MJ", { n: x.level[i].toFixed(1) })} (${signed(x.battery[i], 0)} kW)` : ""}`).join("<br>")}`; } },
       xAxis: list.map((_, i) => axis({ type: "value", gridIndex: i, min: 0, max: total, axisLabel: { show: i === list.length - 1, formatter: v => `${(v / 1000).toFixed(1)} km` } })),
-      yAxis: list.map(([k, n, , unit, o], i) => valueAxis({ gridIndex: i, name: k === "level" || k === "battery" ? `${t(n)}, ${t("estimate")} (${unit})` : unit ? `${t(n)} (${unit})` : n, nameGap: 44, nameTextStyle: { color: SOFT, fontSize: 11 }, ...o, ...limits[k] })),
+      yAxis: list.map(([k, n, , unit, o], i) => k === "sections" ? axis({ type: "category", gridIndex: i, data: [t("Corners"), t("Straights")], axisLine: { show: false }, axisLabel: { fontSize: 11, interval: 0 }, axisPointer: { show: false } }) : valueAxis({ gridIndex: i, name: k === "level" || k === "battery" ? `${t(n)}, ${t("estimate")} (${unit})` : unit ? `${t(n)} (${unit})` : n, nameGap: 44, nameTextStyle: { color: SOFT, fontSize: 11 }, ...o, ...limits[k] })),
       dataZoom: [{ type: "inside", xAxisIndex: every, zoomOnMouseWheel: "ctrl", filterMode: "none" }, { id: "slider", type: "slider", xAxisIndex: every, bottom: 6, height: 14, filterMode: "none", borderColor: "transparent", backgroundColor: RAISED, fillerColor: "rgba(162,167,178,.22)", handleStyle: { color: SOFT, borderColor: SOFT }, moveHandleSize: 0, brushSelect: false, textStyle: { color: SOFT }, labelFormatter: v => `${(v / 1000).toFixed(1)} km`, showDataShadow: false }],
       series: [...every.map(i => ({ type: "line", xAxisIndex: i, yAxisIndex: i, data: [], silent: true, markLine: trackLines(total, C.sectors, i === 0) })),
-        ...list.flatMap(([k], i) => k === "delta" ? [trace(i, chaser, gaps, chaserColor, { markLine: { silent: true, symbol: "none", animation: false, z: 1, label: { show: false }, lineStyle: { color: refColor, type: "solid", width: 2 }, data: [{ yAxis: 0, name: ref }] } })] : sides.filter(r => r[1][k]).map(([n, x, c]) => trace(i, n, x[k], c, ["brake", "gear", "rpm"].includes(k) ? { step: "end" } : {}))),
+        ...list.flatMap(([k], i) => k === "sections" ? [sectionBlocks(sections, X, i, ca, cb)] : k === "delta" ? [trace(i, chaser, gaps, chaserColor, { markLine: { silent: true, symbol: "none", animation: false, z: 1, label: { show: false }, lineStyle: { color: refColor, type: "solid", width: 2 }, data: [{ yAxis: 0, name: ref }] } })] : sides.filter(r => r[1][k]).map(([n, x, c]) => trace(i, n, x[k], c, ["brake", "gear", "rpm"].includes(k) ? { step: "end" } : {}))),
         ...(speedAt < 0 ? [] : [{ id: "speeds", type: "scatter", z: 10, xAxisIndex: speedAt, yAxisIndex: speedAt, silent: true, symbolSize: 1, data: [], labelLayout: { hideOverlap: true } }])] };
   };
   // the head of the saved picture: lap time, gap and sectors, the best ones in white
@@ -637,17 +643,19 @@ async function duel(grid, q) {
     b.setAttribute("aria-pressed", active().some(r => r[0] === k));
   }
   $("header", tel).after(choice);
+  const sum = corner => sections.reduce((v, s) => v + (s.corner === corner ? s.gain : 0), 0);
+  choice.insertAdjacentHTML("afterend", `<div class="facts">${[["On the straights", false], ["In the corners, braking included", true]].map(([n, k]) => `<p><strong>${t(n)}</strong>${gained(sum(k), 2)}</p>`).join("")}<p>${t("Under the gap: seconds gained in every straight and corner, in the colour of who gains them. Precise to about 0.04 s.")}</p></div>`);
   const zoomTo = z => tel.chart.dispatchAction({ type: "dataZoom", startValue: z ? Math.max(0, z[0] * total - 60) : 0, endValue: z ? Math.min(total, z[1] * total + 60) : total });
 
   const right = document.createElement("div");
   right.className = "w4"; right.style.cssText = "display:grid;gap:16px;align-content:start;min-width:0";
   grid.append(right);
-  const map = card(right, { title: "Track map", sub: t("Coloured by who gains time. Press play for the ghost lap.") + (S.track.estimated ? ` ${t("Corner numbers are not published yet: letters mark the slow points.")}` : ""), html: '<div id="map"></div><div class="live"></div><div class="play"></div>' });
+  const map = card(right, { title: "Track map", sub: t("Coloured by who gains time. Press play for the ghost lap: the charts follow it.") + (S.track.estimated ? ` ${t("Corner numbers are not published yet: letters mark the slow points.")}` : ""), html: '<div id="map"></div><div class="live"></div><div class="play"></div>' });
   const track = drawMap($("#map", map), C, ca, cb);
   const live = i => { $(".live", map).innerHTML = [["", `<b style="color:${readable(ca)}">${esc(na)}</b>`, `<b style="color:${readable(cb)}">${esc(nb)}</b>`], [t("Speed"), `${Math.round(C.a.speed[i])} km/h`, `${Math.round(C.b.speed[i])} km/h`], [t("Gear"), C.a.gear[i], C.b.gear[i]], ...(power ? [[t("Battery"), ...[C.a, C.b].map(x => x.level ? `${x.level[i].toFixed(1)} MJ` : "–")]] : []), [t("Gap"), ...(swap ? [`${signed(gaps[i])} s`, ""] : ["", `${signed(gaps[i])} s`])]].flat().map(v => `<span>${v}</span>`).join(""); };
   live(0);
   tel.chart.on("updateAxisPointer", e => { const v = e.axesInfo?.[0]?.value; if (v == null || track.playing) return; const i = Math.min(X.length - 1, Math.max(0, Math.round(v / total * (X.length - 1)))); track.at(i, i); live(i); });
-  ghost($(".play", map), C, track, live);
+  ghost($(".play", map), $(".tools", tel), C, track, live, follower(tel.chart, total, [ca, cb], HEADROOM, FOOT));
   remarks(card(right, { title: "Race engineer", sub: "Differences smaller than the resolution of the telemetry are not mentioned." }), C.insights, zoomTo);
   button($(".tools", tel), "Whole lap", () => zoomTo(null));
   const labels = speedLabels(tel, C, X, readable(ca), readable(cb), () => active().findIndex(([k]) => k === "speed"));
@@ -683,6 +691,44 @@ async function otherYear(grid, year, round, id) {
   throw new Error(t("The analysis is taking too long. Please try again later."));
 }
 const years = async () => S.years ||= (await api(`/api/years/${S.meta.year}/${S.meta.round}/${S.meta.code}`)).body;
+
+/* The lap cut into straights and corners. A corner starts when the first of the two drivers lifts and ends
+   when both are again at full throttle; a short burst between two corners is part of them, and a long
+   sequence is cut where the speed is highest. `gain`: seconds, positive for the first driver. */
+function lapSections(C, total) {
+  const n = C.dist.length, step = total / (n - 1), v = C.a.speed.map((x, i) => (x + C.b.speed[i]) / 2);
+  const kind = range(n - 1).map(i => [C.a, C.b].some(x => x.throttle[i] < 95 || x.brake[i] > 0));
+  const cut = () => { const out = []; kind.forEach((corner, i) => { const last = out.at(-1); last?.corner === corner ? last.to = i + 1 : out.push({ corner, from: i, to: i + 1 }); }); return out; };
+  const turnInto = (corner, which) => cut().filter(r => r.corner !== corner && which(r)).forEach(r => kind.fill(corner, r.from, r.to));
+  const drop = r => { const w = v.slice(r.from, r.to + 1); return Math.max(...w) - Math.min(...w); };
+  turnInto(false, r => (r.to - r.from) * step < 50 || drop(r) < 8);                                        // a lift, not a corner
+  turnInto(true, r => (r.to - r.from) * step < 150 && r.from > 0 && r.to < n - 1);
+  const tops = turningPoints(v, 14).filter(p => p.top).map(p => p.i), room = 80 / step, turns = S.track.corners;
+  return cut().flatMap(r => {
+    const at = r.corner ? tops.filter(i => i - r.from > room && r.to - i > room) : [], edges = [r.from, ...at, r.to];
+    return edges.slice(1).map((to, k) => ({ corner: r.corner, from: edges[k], to }));
+  }).map(r => {
+    const mine = turns.filter(c => c.u * (n - 1) >= r.from && c.u * (n - 1) < r.to).map(c => c.n), label = mine.length > 1 ? `${mine[0]}-${mine.at(-1)}` : mine[0];
+    return { ...r, gain: C.delta[r.to] - C.delta[r.from], name: !r.corner ? t("Straight") : label ? esc(t(S.track.estimated ? "Section {n}" : "Turn {n}", { n: label })) : t("Corner") };
+  });
+}
+// two rows of blocks, straights above and corners below: the number is what the driver of that colour gains there
+function sectionBlocks(sections, X, i, ca, cb) {
+  const text = s => Math.abs(s.gain).toFixed(2), most = Math.max(.05, ...sections.map(s => Math.abs(s.gain)));
+  return { type: "custom", z: 5, xAxisIndex: i, yAxisIndex: i, silent: true, clip: true, encode: { x: [0, 1], y: 2 }, data: sections.map(s => [X[s.from], X[s.to], s.corner ? 0 : 1]),
+    renderItem: (params, api) => {
+      const box = params.coordSys, s = sections[params.dataIndex], row = s.corner ? 0 : 1, h = api.size([0, 1])[1] - 3;
+      const span = q => [Math.max(box.x, api.coord([X[q.from], row])[0]), Math.min(box.x + box.width, api.coord([X[q.to], row])[0])], middle = q => { const [x, y] = span(q); return (x + y) / 2; };
+      const [x0, x1] = span(s), y = api.coord([0, row])[1];
+      if (x1 - x0 < 1) return;
+      // where the numbers would overlap, the biggest ones stay
+      const kept = []; sections.filter(q => q.corner === s.corner && span(q)[1] - span(q)[0] > 8).sort((p, q) => Math.abs(q.gain) - Math.abs(p.gain)).forEach(q => { if (kept.every(k => Math.abs(middle(k) - middle(q)) > 30)) kept.push(q); });
+      const none = Math.abs(s.gain) < .005, color = none ? SOFT : s.gain > 0 ? ca : cb;
+      return { type: "group", children: [
+        { type: "rect", shape: { x: x0 + .5, y: y - h / 2, width: Math.max(1, x1 - x0 - 1), height: h, r: 3 }, style: { fill: color, opacity: none ? .12 : .16 + .34 * Math.abs(s.gain) / most } },
+        ...(kept.includes(s) ? [{ type: "text", style: { text: text(s), x: Math.min(box.x + box.width - 13, Math.max(box.x + 13, middle(s))), y, align: "center", verticalAlign: "middle", fill: none ? SOFT : mix(readable(color), "#ffffff", .3), font: "700 12px system-ui, sans-serif", stroke: CARD, lineWidth: 2 } }] : [])] };
+    } };
+}
 
 // lowest and highest speeds along the lap: a point counts when the speed then changes by at least `depth`
 function turningPoints(v, depth) {
@@ -741,19 +787,43 @@ function drawMap(el, C, ca, cb) {
   return api;
 }
 
-function ghost(el, C, track, live) {
+/* The charts during the ghost lap: what is still to come is grey, and the colours arrive with the cars.
+   It is a veil above the chart, so the chart itself is not drawn again at every step. */
+function follower(chart, total, colors, top, bottom) {
+  const box = chart.getDom(), veil = document.createElement("div"), marks = colors.map(c => { const m = document.createElement("div"); m.className = "cursor"; m.style.background = c; return m; });
+  veil.className = "veil"; box.append(veil, ...marks);
+  let now = null;
+  const draw = () => {
+    [veil, ...marks].forEach(x => { x.hidden = !now; });
+    if (!now) return;
+    const left = 62, right = chart.getWidth() - 14, height = `${chart.getHeight() - top - bottom}px`, at = now.map(u => chart.convertToPixel({ xAxisIndex: 0 }, u * total)), from = Math.min(right, Math.max(left, ...at));
+    Object.assign(veil.style, { top: `${top}px`, height, left: `${from}px`, width: `${right - from + 2}px` });
+    marks.forEach((m, k) => { m.hidden = at[k] < left || at[k] > right; Object.assign(m.style, { top: `${top}px`, height, left: `${at[k] - 1}px` }); });
+  };
+  chart.on("rendered", () => now && draw());       // zoom, new size, charts switched on or off
+  draw();
+  return u => { now = u; draw(); };
+}
+
+function ghost(el, tools, C, track, live, follow) {
   let raf, clock = 0, last, speed = 4;
   const end = Math.max(C.a.time.at(-1), C.b.time.at(-1));
   const find = (t, v) => { let lo = 0, hi = t.length - 1; if (v <= t[0]) return 0; if (v >= t[hi]) return hi; while (hi - lo > 1) { const m = (lo + hi) >> 1; t[m] <= v ? lo = m : hi = m; } return lo + (v - t[lo]) / Math.max(1e-6, t[hi] - t[lo]); };
-  const stop = () => { cancelAnimationFrame(raf); track.playing = false; play.textContent = `▶ ${t("Play")}`; };
+  const size = C.a.time.length - 1, say = text => plays.forEach(b => { b.textContent = text; });
+  const stop = () => { cancelAnimationFrame(raf); track.playing = false; say(`▶ ${t("Play")}`); };
+  const finish = () => { stop(); clock = 0; follow(null); quit.hidden = true; };
   const frame = now => {
     // the first frame can carry a time earlier than the click
     clock += Math.max(0, now - (last ?? now)) / 1000 * speed; last = now;
-    const i = find(C.a.time, clock); track.at(i, find(C.b.time, clock)); live(Math.floor(i));
-    if (clock >= end) { clock = 0; return stop(); }
+    const i = find(C.a.time, clock), j = find(C.b.time, clock); track.at(i, j); live(Math.floor(i)); follow([i / size, j / size]);
+    if (clock >= end) return finish();
     raf = requestAnimationFrame(frame);
   };
-  const play = button(el, `▶ ${t("Play")}`, () => { if (track.playing) return stop(); track.playing = true; play.textContent = `❚❚ ${t("Pause")}`; last = null; raf = requestAnimationFrame(frame); }, "btn");
+  const toggle = () => { if (track.playing) return stop(); track.playing = true; say(`❚❚ ${t("Pause")}`); quit.hidden = false; last = null; raf = requestAnimationFrame(frame); };
+  // the same button beside the map and above the charts
+  const plays = [el, tools].map(place => button(place, `▶ ${t("Play")}`, toggle, "btn"));
+  tools.prepend(plays[1]);
+  const quit = button(el, "Stop", () => { finish(); track.at(0, 0); live(0); }, "btn"); quit.hidden = true;
   const rates = [1, 4, 10].map(v => button(el, `${v}×`, b => { speed = v; rates.forEach(x => x.classList.toggle("on", x === b)); }, v === speed ? "btn on" : "btn"));
   stopPlay = stop;
 }
